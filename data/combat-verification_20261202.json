@@ -1,0 +1,40 @@
+{
+  "passed": true,
+  "checks": [
+    "all three roles engage; stationary player takes damage; lunge and ranged attacks occur",
+    "visible anticipation, timed dodge immunity and empowered counterattack",
+    "duelist performs a real two-hit combo",
+    "rush moves through space, commits direction and can be sidestepped",
+    "swept rush movement respects solid walls",
+    "light bolt interrupts an anticipating caster",
+    "three-feather fan is pooled and blocked by walls",
+    "jump clears low shots; keeper sanctuary stops hostile projectiles and sniping",
+    "rush damage stays consistent at 120 / 30 FPS and 150ms frames",
+    "leave and retry clean hostile shots, recoil, counters and encounter statistics",
+    "living enemies separate player bodies; defeated enemies do not block",
+    "one energy refund and counter opportunity per dodge"
+  ],
+  "attacks": {
+    "claw": {
+      "windup": 0.56,
+      "active": 0.18,
+      "recovery": 0.72,
+      "range": 2.6,
+      "damage": 14
+    },
+    "lunge": {
+      "windup": 0.78,
+      "active": 0.38,
+      "recovery": 0.9,
+      "range": 1.12,
+      "damage": 18
+    },
+    "feather": {
+      "windup": 0.92,
+      "active": 0,
+      "recovery": 0.92,
+      "range": 14,
+      "damage": 10
+    }
+  }
+}

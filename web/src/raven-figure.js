@@ -90,11 +90,18 @@ export function createRavenFigure(T,merge,materials){
   return {root,feathers,featherTransforms,materials,head,
     update(dt,t,e,player){
       const distance=lastX===null?0:Math.hypot(e.x-lastX,e.z-lastZ),speed=Math.min(1,distance/Math.max(dt,.001)/1.4);lastX=e.x;lastZ=e.z;phase+=dt*(speed>0.03?5.8:1);
-      root.position.set(e.x,e.y,e.z);root.rotation.y=Math.atan2(player.x-e.x,player.z-e.z);
-      const wind=e.phase==='windup'?Math.sin(Math.min(1,1-e.timer/.8)*Math.PI/2):0,strike=e.phase==='recover'?Math.sin(Math.max(0,e.timer/.65)*Math.PI):0;
-      body.position.y=Math.abs(Math.sin(phase))*.018*speed;body.rotation.x=-.045*speed+wind*.10-strike*.12;
-      for(let i=0;i<2;i++){const s=i?1:-1;legs[i].rotation.x=Math.sin(phase+i*Math.PI)*.20*speed;arms[i].rotation.x=-Math.sin(phase+i*Math.PI)*.18*speed-wind*.65+strike*.9;arms[i].rotation.z=s*(.09+wind*.10);}
-      head.rotation.y=Math.sin(t*.8+e.id)*.035;head.rotation.x=wind*.08;cape.rotation.x=Math.sin(t*2+e.id)*.025+speed*.04;cape.rotation.z=Math.sin(phase)*.018*speed;
+      root.position.set(e.x,e.y,e.z);root.rotation.y=Number.isFinite(e.facing)?e.facing:Math.atan2(player.x-e.x,player.z-e.z);
+      const anticipating=['windup','comboWindup'].includes(e.phase),wind=anticipating?Math.sin(Math.min(1,1-e.timer/(e.duration??.8))*Math.PI/2):0;
+      const strike=['strike','lunge'].includes(e.phase)?Math.sin((1-e.timer/(e.duration??.18))*Math.PI):e.phase==='recover'?Math.max(0,e.timer/(e.duration??.72))*.35:0;
+      const rushing=e.phase==='lunge'?1:0,casting=e.attack==='feather',stagger=e.phase==='stagger'?Math.sin(e.timer/.35*Math.PI):0;
+      body.position.y=Math.abs(Math.sin(phase))*.025*speed-wind*.045;body.rotation.x=-.06*speed-wind*.08-rushing*.28+stagger*.16;body.rotation.y=(wind*.18-strike*.3)*(e.chain?-1:1);
+      for(let i=0;i<2;i++){
+        const s=i?1:-1,attackArm=(e.chain??0)%2===i;
+        legs[i].rotation.x=Math.sin(phase+i*Math.PI)*(.25+rushing*.1)*speed;
+        arms[i].rotation.x=-Math.sin(phase+i*Math.PI)*.20*speed+(attackArm?-wind*(casting?1.85:1.1)+strike*1.2:-wind*.35)-rushing*.95;
+        arms[i].rotation.z=s*(.09+wind*(casting?.08:.13)+strike*.08);arms[i].rotation.y=attackArm?wind*.26-strike*.3:0;
+      }
+      head.rotation.y=Math.sin(t*.8+e.id)*.035;head.rotation.x=wind*.08+stagger*.12;cape.rotation.x=Math.sin(t*2+e.id)*.025+speed*.04+rushing*.12;cape.rotation.z=Math.sin(phase)*.018*speed;
       for(const m of [cloth,leather,horn,plumage]){m.emissive.copy(emissive);m.emissiveIntensity=e.flash>0?Math.min(1,e.flash/.12)*.20:0;}
       lens.emissiveIntensity=.12+wind*.8;
     }

@@ -1,0 +1,92 @@
+{
+  "date": "2026-12-02",
+  "timezone": "Asia/Taipei",
+  "method": "CUA real UI keyboard controls and DOM diagnostics",
+  "checks": [
+    "all three enemy roles attack within first three seconds",
+    "stationary player takes damage with recoil and flinch",
+    "Q evasion grants counterattack",
+    "J and F damage enemy health bars",
+    "light bolt interrupts caster",
+    "complete trio victory",
+    "low-quality combat and defeat overlay",
+    "retry restores full health and all three role HP values",
+    "return restores exact original exploration coordinates and chapter progress"
+  ],
+  "pressure": {
+    "seconds": 3.01,
+    "health": 86,
+    "attacks": {
+      "claw": 1,
+      "lunge": 1,
+      "feather": 1
+    },
+    "hostileProjectiles": 3
+  },
+  "victory": {
+    "engagedSeconds": 9.0985,
+    "attacks": {
+      "claw": 5,
+      "lunge": 1,
+      "feather": 2
+    },
+    "enemyHits": 4,
+    "evades": 1,
+    "interrupts": 2,
+    "playerHits": 13,
+    "remaining": 0,
+    "healthBeforeVictory": 60,
+    "healthAfterVictory": 100
+  },
+  "lowQualityDefeat": {
+    "fps": 50,
+    "engagedSeconds": 9.0351,
+    "health": 0,
+    "enemyHits": 8,
+    "attacks": {
+      "claw": 9,
+      "lunge": 1,
+      "feather": 2
+    }
+  },
+  "retry": {
+    "health": 100,
+    "enemyHP": [
+      96,
+      108,
+      80
+    ],
+    "hostileProjectiles": 0,
+    "engaged": false
+  },
+  "return": {
+    "before": [
+      1.116,
+      -7.2,
+      -209.848
+    ],
+    "after": [
+      1.116,
+      -7.2,
+      -209.848
+    ],
+    "equal": true
+  },
+  "final": {
+    "state": "playing",
+    "stage": "complete",
+    "signals": 3,
+    "quality": "high",
+    "health": 100,
+    "hostileProjectiles": 0
+  },
+  "performance": {
+    "highArenaFPS": [
+      28,
+      29
+    ],
+    "lowObservedFPS": 50
+  },
+  "consoleErrors": 0,
+  "scope": "Did not repeat the full beacon route or player GLB animation fixture."
+}
