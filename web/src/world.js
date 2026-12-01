@@ -187,5 +187,5 @@ export function buildWorld(scene, manager) {
   const dustPos=new Float32Array(600*3);for(let i=0;i<600;i++){dustPos[i*3]=range(-18,18);dustPos[i*3+1]=range(.5,35);dustPos[i*3+2]=range(-105,22);}const dustGeo=new THREE.BufferGeometry();dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPos,3));const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xc5dbcf,size:.035,transparent:true,opacity:.35,depthWrite:false}));scene.add(dust);animated.push(dust);
   // Merge static batches: thousands of architectural pieces become a handful of draws.
   for(const [material,geometries] of buckets){const geometry=mergeGeometries(geometries,false);if(!geometry)throw new Error('Could not merge city geometry');const mesh=new THREE.Mesh(geometry,material);mesh.castShadow=material!==m.warm&&material!==m.pale&&material!==m.cyan;mesh.receiveShadow=true;scene.add(mesh);for(const g of geometries)g.dispose();}
-  return {obstacles,surfaces,beacons,animated,materials:m,bounds:{minX:-13.9,maxX:13.9,minZ:-94,maxZ:17},spawn:new THREE.Vector3(0,0,11)};
+  return {obstacles,surfaces,beacons,animated,materials:m,distantBackdrop:endRock,bounds:{minX:-13.9,maxX:13.9,minZ:-94,maxZ:17},spawn:new THREE.Vector3(0,0,11)};
 }

@@ -25,7 +25,8 @@ export function createNaturalArms(T,root,bones){
       for(const a of arms){
         const swing=a.side==='Left'?-stride:stride;
         const shoulder=localPoint(a.upper),elbow=localPoint(a.lower),wrist=localPoint(a.hand),upperLength=shoulder.distanceTo(elbow),lowerLength=elbow.distanceTo(wrist);
-        const hipNow=localPoint(hip),balance=motion.balance??0,handZ=.10+swing*.34+balance*.18;
+        const strike=Math.sin(Math.PI*(motion.attack??0))*(a.side==='Right'?1:.25);
+        const hipNow=localPoint(hip),balance=motion.balance??0,handZ=.10+swing*.34+balance*.18+strike*.24;
         let lateral=Math.max(.334,Math.abs(shoulder.x)+.115);
         // Swept palm/finger clearance: the longer arms can stay narrow most of the stride.
         for(const offsetY of [0,-.09,-.19]){
@@ -38,7 +39,7 @@ export function createNaturalArms(T,root,bones){
             if(d<1)lateral=Math.max(lateral,a.sign*(x+hipNow.x-hipBind.x)+(px+.03)*Math.sqrt(1-d));
           }
         }
-        const handX=a.sign*lateral,dx=handX-shoulder.x,dz=handZ-shoulder.z,reach=(upperLength+lowerLength)*(.982-balance*.14);
+        const handX=a.sign*lateral,dx=handX-shoulder.x,dz=handZ-shoulder.z,reach=(upperLength+lowerLength)*(.982-balance*.14-strike*.10);
         const drop=Math.sqrt(Math.max(.04,reach*reach-dx*dx-dz*dz)),targetHand=shoulder.clone().add(new T.Vector3(dx,-drop,dz)),axis=targetHand.clone().sub(shoulder).normalize(),distance=shoulder.distanceTo(targetHand);
         const along=(upperLength*upperLength-lowerLength*lowerLength+distance*distance)/(2*distance),bend=Math.sqrt(Math.max(0,upperLength*upperLength-along*along)),bendPlane=new T.Vector3(a.sign*.12,0,1).projectOnPlane(axis).normalize();
         const targetElbow=shoulder.clone().addScaledVector(axis,along).addScaledVector(bendPlane,bend);

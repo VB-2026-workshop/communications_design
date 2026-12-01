@@ -8,3 +8,5 @@
 - 建築、招牌、布料細紋、背包、兜帽、衣襬、窗戶紋理、灰塵、光束與音訊由本專案程式生成，未複製參考網站的程式或場景資產。
 - 第二版依使用者新圖重新製作高密度連續衣料，沿用 Mixamo 骨架／動畫與來源模型手套、靴子，加入圍巾、鬆身袖褲、縫線、磨損帆布／皮革與三渲二 shader。新服裝並非第三方照片模型或由圖片自動掃描的資產。
 - 風格參考：https://screen.toys/firewood/ 、https://summer-afternoon.vlucendo.com/ ，以及使用者提供的四張圖片。圖片僅作視覺方向研究，沒有當成遊戲背景或疊圖。
+- 第一章NPC「沉鐘」：以相同Vanguard／Mixamo來源骨架建立獨立角色，程序製作封閉銅盔、深色舷窗、氧氣筒與軟管；參考使用者提供的老式潛水裝備圖，沒有匯入照片素材。
+- 戰鬥VFX視覺參考：[Unreal VFX Portfolio06 Fighter — Jong Woo Jeong](https://www.youtube.com/watch?v=AoS3bivvFNQ)。僅觀察揮擊光帶、短促命中亮點及環狀擴散的視覺節奏；本專案以Three.js重新製作簡易效果，沒有下載或使用影片、貼圖、音訊或Unreal資產。

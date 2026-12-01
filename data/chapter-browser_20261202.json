@@ -1,0 +1,123 @@
+{
+  "verifiedAt": "2026-12-02T02:25:00+08:00",
+  "url": "http://127.0.0.1:4187/",
+  "project": "hollow_city",
+  "version": "1.1.0",
+  "service": {
+    "project": "hollow_city",
+    "pid": 52968,
+    "httpStatus": 200,
+    "reusedExistingService": true
+  },
+  "sourceChecks": {
+    "syntaxFiles": 17,
+    "reachableModules": 33,
+    "physicsChecks": 7,
+    "chapterChecks": 11,
+    "realGlbArmsAndJump": "passed"
+  },
+  "browserChecks": [
+    "walked from entrance to all three signal lamps, including the 2.3m upper deck",
+    "1/3 signal progress survived reload",
+    "3/3 generated first district and opened the entrance gate",
+    "walked the first descent and branching streets at y=-3.6",
+    "met the fully helmeted keeper; cancelling dialogue left the story gate closed",
+    "read all five story pages with E; encounter activated only after the last page",
+    "F projectile hit and J melee reduced real enemy health",
+    "defeated all three enemies; deeper gate and second district unlocked",
+    "walked second descent and streets at y=-7.2",
+    "E archive interaction completed chapter",
+    "M large map, Q dash and light-energy use, R checkpoint return",
+    "complete state and 3 signals survived reload",
+    "restart returned to signals/0 lamps, restore returned to complete/3 lamps",
+    "closed shopfronts, stacked housing, balconies and pipes rendered in deeper gray lighting",
+    "slash ribbons, bursts, expanding rings and enemy dissolution rendered"
+  ],
+  "milestones": {
+    "signalUnlock": {
+      "position": [
+        -2.524,
+        0,
+        -79.539
+      ],
+      "signals": 3,
+      "stage": "maze",
+      "mazeCells": [
+        21
+      ]
+    },
+    "keeper": {
+      "position": [
+        -0.019,
+        -3.6,
+        -151.36
+      ],
+      "storyPages": 5,
+      "faceVisible": false
+    },
+    "victory": {
+      "position": [
+        0,
+        -3.6,
+        -159.757
+      ],
+      "remainingEnemies": 0,
+      "stage": "depth",
+      "mazeCells": [
+        21,
+        17
+      ]
+    },
+    "archive": {
+      "position": [
+        0.059,
+        -7.2,
+        -215.434
+      ],
+      "stage": "complete"
+    }
+  },
+  "final": {
+    "state": "playing",
+    "stage": "complete",
+    "position": [
+      0,
+      -7.2,
+      -193.909
+    ],
+    "pitch": -0.1,
+    "quality": "high",
+    "health": 100,
+    "latestFps": 49,
+    "latestDrawCalls": 85,
+    "newConsoleErrorsSinceLastReload": [],
+    "tabKept": true
+  },
+  "sampledPerformance": {
+    "viewport": [
+      698,
+      966
+    ],
+    "fpsRange": [
+      26,
+      56
+    ],
+    "scope": "sampled views during this development run; no cross-hardware or all-view guarantee"
+  },
+  "references": {
+    "npc": "data/references/12_diver_keeper.png",
+    "vfx": {
+      "url": "https://www.youtube.com/watch?v=AoS3bivvFNQ",
+      "title": "Unreal VFX Portfolio06 Fighter",
+      "author": "Jong Woo Jeong",
+      "use": "visual rhythm only; no copied media or Unreal assets"
+    }
+  },
+  "limits": [
+    "fixed chapter layouts, not infinite generation",
+    "no residential interiors",
+    "simplified player and clothing collision",
+    "browser-local single save, no cloud sync",
+    "defeat and retry verified in logic tests; browser run won the encounter"
+  ]
+}

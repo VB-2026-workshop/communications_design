@@ -1,1 +1,1 @@
-{"name":"hollow-city","version":"1.0.0","private":true,"type":"module","description":"Three.js third-person underground city exploration","scripts":{"start":"node scripts/launch-preview.cjs","check":"node scripts/verify.mjs"}}
+{"name":"hollow-city","version":"1.1.0","private":true,"type":"module","description":"Three.js illustrated underground city with story, combat and exploration","scripts":{"start":"node scripts/launch-preview.cjs","check":"node scripts/verify.mjs && node scripts/verify-chapter.mjs","check:arms":"node scripts/verify-arms.mjs"}}

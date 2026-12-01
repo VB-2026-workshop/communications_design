@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "checks": [
+    "three signals and full dialogue gate progression",
+    "checkpoint round trip and corrupt/unavailable storage",
+    "deterministic connected mazes, loops and branching routes",
+    "route guidance exits the upper deck and follows actual street turns",
+    "actual physics walks both descents and maze routes to -7.2m",
+    "attacks cannot cross solid walls",
+    "melee facing cone and cooldown",
+    "moving projectile collision and light-energy consumption",
+    "telegraphed strike and timed dodge invulnerability",
+    "defeat and clean encounter retry",
+    "three enemy defeats unlock the deeper region and archive completion"
+  ],
+  "mazeCells": [
+    21,
+    17
+  ],
+  "routeCells": [
+    9,
+    7
+  ],
+  "physicalWalkFrames": 7168,
+  "finalDepth": -7.2,
+  "storyPages": 5
+}

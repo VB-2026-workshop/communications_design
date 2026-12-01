@@ -22,6 +22,6 @@ export function stepPlayer(p,dt,input,world){
   if(p.velocityY>0)for(const b of world.obstacles){if(previousY+HEIGHT>b.minY+.001||p.position.y+HEIGHT<b.minY)continue;const nx=Math.max(b.minX,Math.min(p.position.x,b.maxX)),nz=Math.max(b.minZ,Math.min(p.position.z,b.maxZ));if((p.position.x-nx)**2+(p.position.z-nz)**2<RADIUS**2){p.position.y=b.minY-HEIGHT;p.velocityY=0;}}
   const floor=supportHeight(world.surfaces,p.position.x,p.position.z,previousY+.12);
   if(Number.isFinite(floor)&&p.position.y<=floor&&p.velocityY<=0){p.position.y=floor;p.velocityY=0;p.grounded=true;}else p.grounded=false;
-  if(p.position.y< -8){p.position.copy(world.spawn);p.velocityY=0;p.grounded=true;}
+  if(p.position.y<(world.killY??-8)){p.position.copy(world.respawn??world.spawn);p.velocityY=0;p.grounded=true;}
   return Math.hypot(p.position.x-before.x,p.position.z-before.z)/dt;
 }
