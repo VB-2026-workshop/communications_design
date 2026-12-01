@@ -6,7 +6,7 @@
 - [開發進度與設計紀錄](docs/DEVELOPMENT_PROGRESS.md)
 - [素材與授權來源](web/CREDITS.md)
 
-本儲存庫包含執行所需的模型、貼圖、程式與本機 Three.js。下載或 clone 後，在儲存庫根目錄執行 `node scripts/launch-preview.cjs`，再開啟 http://127.0.0.1:4187/。GitHub 的檔案瀏覽頁不會直接執行 WebGL；本次上傳沒有啟用 GitHub Pages。
+本儲存庫包含執行所需的模型、貼圖、程式與本機 Three.js。下載或 clone 後，在儲存庫根目錄執行 `node scripts/launch-preview.cjs`，再開啟 [http://127.0.0.1:4187/](http://127.0.0.1:4187/)。GitHub 的檔案瀏覽頁不會直接執行 WebGL；本次上傳沒有啟用 GitHub Pages。
 
 本機參考截圖、預覽日誌、完整內部交接與舊版備份不包含在公開版本。
 
