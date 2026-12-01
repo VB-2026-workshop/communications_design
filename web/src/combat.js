@@ -9,7 +9,7 @@ export function createCombat(world,emit=()=>{}){
   function hit(e,damage){if(e.hp<=0)return;e.hp=Math.max(0,e.hp-damage);e.flash=.22;emit({type:'hit',x:e.x,y:e.y+1.1,z:e.z,damage});if(!e.hp){health=Math.min(100,health+10);emit({type:'dissolve',x:e.x,y:e.y+1,z:e.z,id:e.id});}if(enemies.every(e=>e.hp<=0)&&!won){won=true;active=false;health=100;emit({type:'victory'});}}
   return {
     enemies,projectiles,get active(){return active;},get health(){return health;},get energy(){return energy;},get pose(){return attackPose;},get dash(){return dash;},get defeated(){return health<=0;},
-    start(){reset();ready=true;active=true;},stop(){active=false;},retry(){reset();ready=true;active=true;},pacify(){active=false;ready=true;won=true;enemies.forEach(e=>e.hp=0);projectiles.length=0;},
+    start(){reset();ready=true;active=true;},stop(){active=false;},retry(){reset();ready=true;active=true;},pacify(){active=false;ready=true;won=true;dash=attackPose=invulnerable=meleeCd=boltCd=dodgeCd=0;enemies.forEach(e=>e.hp=0);projectiles.length=0;},
     action(kind,p,yaw,move={x:0,z:0}){
       if(!ready||health<=0)return false;
       const fx=Math.sin(yaw),fz=Math.cos(yaw);

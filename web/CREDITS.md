@@ -10,3 +10,6 @@
 - 風格參考：https://screen.toys/firewood/ 、https://summer-afternoon.vlucendo.com/ ，以及使用者提供的四張圖片。圖片僅作視覺方向研究，沒有當成遊戲背景或疊圖。
 - 第一章NPC「沉鐘」：以相同Vanguard／Mixamo來源骨架建立獨立角色，程序製作封閉銅盔、深色舷窗、氧氣筒與軟管；參考使用者提供的老式潛水裝備圖，沒有匯入照片素材。
 - 戰鬥VFX視覺參考：[Unreal VFX Portfolio06 Fighter — Jong Woo Jeong](https://www.youtube.com/watch?v=AoS3bivvFNQ)。僅觀察揮擊光帶、短促命中亮點及環狀擴散的視覺節奏；本專案以Three.js重新製作簡易效果，沒有下載或使用影片、貼圖、音訊或Unreal資產。
+
+- 第二版黑羽鴉人：依使用者兩張鴉人／鳥面具參考，自製曲面模型、分層實例化羽披、關節動畫與材質。參考圖不嵌入遊戲或公開倉庫；沒有新增第三方角色資產。
+- 第二版VFX技術參考：Three.js r180 [custom attributes points](https://github.com/mrdoob/three.js/blob/r180/examples/webgl_custom_attributes_points.html)、[selective Unreal Bloom](https://github.com/mrdoob/three.js/blob/r180/examples/webgl_postprocessing_unreal_bloom_selective.html)與[InstancedMesh文件](https://threejs.org/docs/pages/InstancedMesh.html)。本專案重新編寫粒子／刀光／星芒／固定池，仍使用現有MIT授權Three.js；未加入商用VFX包或其他執行函式庫。

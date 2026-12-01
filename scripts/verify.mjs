@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { stepPlayer,supportHeight,blocked } from '../web/src/physics.js';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-for(const f of ['main.js','world.js','character.js','outfit.js','natural-arms.js','arm-proportions.js','body-motion.js','illustration.js','mouse-look.js','physics.js','audio.js','campaign.js','dungeon-layout.js','depth-world.js','combat.js','encounter-view.js','route-map.js']){const r=spawnSync(process.execPath,['--check',path.join(root,'web/src',f)],{encoding:'utf8'});assert.equal(r.status,0,r.stderr);}
+for(const f of ['main.js','world.js','character.js','outfit.js','natural-arms.js','arm-proportions.js','body-motion.js','illustration.js','mouse-look.js','physics.js','audio.js','campaign.js','dungeon-layout.js','depth-world.js','combat.js','encounter-view.js','raven-figure.js','route-map.js']){const r=spawnSync(process.execPath,['--check',path.join(root,'web/src',f)],{encoding:'utf8'});assert.equal(r.status,0,r.stderr);}
 const ground={minX:-100,maxX:100,minZ:-100,maxZ:100,height:0};
 const world={surfaces:[ground],obstacles:[],bounds:{minX:-90,maxX:90,minZ:-90,maxZ:90},spawn:{x:0,y:0,z:0}};
 const make=(x=0,y=0,z=0)=>({position:{x,y,z,copy(v){Object.assign(this,v);}},velocityY:0,grounded:y===0});

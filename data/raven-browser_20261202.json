@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-02",
+  "timezone": "Asia/Taipei",
+  "method": "CUA UI controls and DOM diagnostics",
+  "checks": [
+    "raven model and layered feather silhouette visible",
+    "J and F damage all three enemies; trial victory",
+    "golden arc, impact star, streaks and flying feather dissolve visible",
+    "low quality F / Q",
+    "replay return preserves chapter complete and three beacons",
+    "reload retains original exploration location",
+    "post-move Q then return restores exact original coordinates",
+    "all transient pools expire back to zero"
+  ],
+  "observed": {
+    "highArenaFPS": [
+      27,
+      29
+    ],
+    "lowFPS": [
+      58,
+      64
+    ],
+    "maxObservedEffects": {
+      "particles": 84,
+      "streaks": 10,
+      "looseFeathers": 20,
+      "rings": 1,
+      "flashes": 1
+    },
+    "consoleErrors": 0,
+    "playerOutfitVertices": 62749,
+    "gloveTriangles": 2511
+  },
+  "followup": "Completed after moving to WEB. No remaining replay-return issue.",
+  "relocation": {
+    "origin": "http://127.0.0.1:4187/",
+    "healthHTTP": 200,
+    "matchedFiles": 355,
+    "sourceExists": false,
+    "projectRootVerified": true
+  },
+  "returnRegression": {
+    "before": [
+      1.116,
+      -7.2,
+      -209.848
+    ],
+    "after": [
+      1.116,
+      -7.2,
+      -209.848
+    ],
+    "equal": true
+  },
+  "final": {
+    "state": "playing",
+    "stage": "complete",
+    "signals": 3,
+    "quality": "high",
+    "health": 100,
+    "energy": 100,
+    "trial": false,
+    "particles": 0,
+    "streaks": 0,
+    "looseFeathers": 0,
+    "consoleErrors": 0
+  }
+}

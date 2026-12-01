@@ -1,0 +1,27 @@
+{
+  "result": "passed",
+  "height": 2.209,
+  "bounds": {
+    "min": [
+      -0.51323751089668,
+      0.003076710700988805,
+      -0.5196412581273336
+    ],
+    "max": [
+      0.51323751089668,
+      2.2122601258754733,
+      0.6299999952316284
+    ]
+  },
+  "meshes": 24,
+  "vertices": 5959,
+  "renderedTriangles": 21176,
+  "instancedFeathers": 156,
+  "checks": [
+    "finite geometry and indices",
+    "ground contact",
+    "raven proportions and beak",
+    "instanced feather budget",
+    "hunt / windup / recovery transforms"
+  ]
+}
