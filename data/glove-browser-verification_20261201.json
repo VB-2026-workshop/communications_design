@@ -1,0 +1,17 @@
+{
+  "revision":"gloves-natural-walk",
+  "date":"2026-12-01",
+  "timezone":"Asia/Taipei",
+  "gloveTriangles":2511,
+  "outfitVertices":62749,
+  "syntaxFiles":9,
+  "reachableModules":25,
+  "physicsChecks":"7 passed",
+  "rigChecks":"Idle / Walk / Run sampled from actual source GLB; hands below elbows, outside body, moving arms and turn invariance passed",
+  "browserChecks":["both gloves visible when standing","W walking","S backpedal","Shift+W fast movement","mouse turning and pitch","R reset","no new console errors since final reload"],
+  "sampleWristPositions":{"left":[0.404656,1.004460,-0.060726],"right":[-0.390000,1.026719,0.010726]},
+  "observedFPS":"26–29 in sampled views",
+  "service":{"origin":"http://127.0.0.1:4187/","pid":52968,"http":200},
+  "limits":["targeted arm pose and cuff clearance correction; no general cloth self-collision simulation","finite animation phases sampled, not every possible motion combination"],
+  "finalPreview":"playing at entrance, retained original tab"
+}

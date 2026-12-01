@@ -1,0 +1,12 @@
+{
+  "project":"hollow_city",
+  "revision":"illustrated-v2",
+  "date":"2026-12-01",
+  "timezone":"Asia/Taipei",
+  "checks":{"syntaxFiles":8,"reachableModules":24,"physics":"7 existing behavioral checks passed","garmentPositions":"finite at runtime","garmentSkinWeights":"sum to 1 at runtime"},
+  "visual":{"sourceCharacterVertices":7434,"outfitVertices":61743,"features":["continuous skinned loose sleeves and trousers","localized diagonal cloth folds","split coat hem","hood and scarf","stitched weathered leather backpack","bedroll and asymmetric pouches","source gloves and boots","contact shadow","depth outlines","layered lighting","hatching and paper grain","world-space chipped paint and rust","creased shop awnings","individual plant leaves"]},
+  "mouse":{"mode":"left-button drag with Pointer Capture","testedYawBefore":3.142,"testedYawAfter":3.855,"testedPitchBefore":0.29,"testedPitchAfter":0.41,"cameraOffsetAfter":[2.550,3.074,2.948],"rearDirectionDotXZ":-3.896,"pauseResume":"passed","pointerLock":"not used; embedded browser rejected the optional trial, which was removed from final code and UI"},
+  "browser":{"url":"http://127.0.0.1:4187/","finalState":"playing at entrance","finalQuality":"high","testedQualityChange":"medium","observedFPS":"22–31 in sampled views; not a performance guarantee","initialViewDrawCallsBeforeBatching":259,"finalViewDrawCalls":145,"finalFrameTrianglesIncludingPasses":673150,"consoleErrorsSinceFinalReload":[],"retainedTab":true},
+  "service":{"project":"hollow_city","pid":52968,"http":200,"originUnchanged":true,"rebootPersistent":false},
+  "limits":["garments are authored meshes on the source rig, not a scan of the reference clothing","cloth motion is skinning plus a simplified hem sway, not full fabric simulation","jump still uses idle animation blending","full city objective route was not replayed in this visual revision","prior user exploration progress was cleared by the required scene reload"]
+}

@@ -1,0 +1,10 @@
+# 素材與參考來源
+
+- **Three.js 0.180.0**：three.js authors，MIT。來源：https://github.com/mrdoob/three.js/tree/r180 。授權全文保存在 `vendor/three/LICENSE`。
+- **角色與 Idle / Walk / Run 動畫**：Three.js 官方範例的 `Soldier.glb`（Vanguard / Mixamo），原始模型下載自 https://github.com/mrdoob/three.js/blob/r180/examples/models/gltf/Soldier.glb 。原範例標示模型來自 Mixamo；不是 CC0 模型，也不把 Three.js MIT 授權當作角色本身的授權。Adobe 官方 FAQ 說明角色及動畫可納入遊戲使用：https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html 。本專案加入 olive 材質調整、沿用原骨架權重的外套表面、兜帽、長衣襬、皮革背包與睡袋；模型只作遊戲的一部分。
+- **岩壁 PBR**：Poly Haven，Rock Wall 02，https://polyhaven.com/a/rock_wall_02 。使用 1K 顏色、OpenGL normal、roughness。
+- **混凝土 PBR**：Poly Haven，Concrete Floor Worn 001，https://polyhaven.com/a/concrete_floor_worn_001 。使用 1K 顏色、OpenGL normal、roughness。
+- **Poly Haven 素材授權**：CC0，https://polyhaven.com/license 。
+- 建築、招牌、布料細紋、背包、兜帽、衣襬、窗戶紋理、灰塵、光束與音訊由本專案程式生成，未複製參考網站的程式或場景資產。
+- 第二版依使用者新圖重新製作高密度連續衣料，沿用 Mixamo 骨架／動畫與來源模型手套、靴子，加入圍巾、鬆身袖褲、縫線、磨損帆布／皮革與三渲二 shader。新服裝並非第三方照片模型或由圖片自動掃描的資產。
+- 風格參考：https://screen.toys/firewood/ 、https://summer-afternoon.vlucendo.com/ ，以及使用者提供的四張圖片。圖片僅作視覺方向研究，沒有當成遊戲背景或疊圖。

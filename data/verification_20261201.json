@@ -1,0 +1,22 @@
+{
+  "project": "hollow_city",
+  "date": "2026-12-01",
+  "timezone": "Asia/Taipei",
+  "staticChecks": {"syntax": "passed", "reachableModules": 21},
+  "physicsChecks": ["jump and landing", "solid building", "crate landing", "ramp to upper deck", "capsule corner", "round tower", "overhead walkway"],
+  "jumpApexMetres": 1.09,
+  "browser": {
+    "url": "http://127.0.0.1:4187/",
+    "renderer": "WebGL2 / Three.js 0.180.0",
+    "characterSourceVertices": 7434,
+    "verified": ["initial 3D scene", "W forward", "S backward without facing camera", "D strafe", "Space airborne", "right arrow turn with rear camera", "ramp ascent", "upper walkway traversal", "E signal activation", "pause and resume", "audio toggle UI", "medium quality selection"],
+    "rampSample": {"position": [10.082, 1.920, -13.512], "grounded": true},
+    "upperDeckSample": {"position": [10.082, 2.300, -29.531], "grounded": true, "signals": 1},
+    "observedActiveFramesPerSecond": "25–38 in the tested views; not a hardware-wide performance guarantee",
+    "consoleErrorsAtFinalGameplayCheck": [],
+    "warnings": ["FXAA shader compiled with driver warnings about gradient instructions; no visible shader failure"],
+    "limits": ["audio toggle and Web Audio creation checked, audible output not measured", "all three signal victory path not replayed end-to-end", "final sign visibility confirmed after reload; railing collisions use the verified AABB collision path, without a separate final manual jump-over-rail replay"],
+    "finalReload": {"state":"intro", "signTextVisible":true, "consoleErrors":[], "soundDefault":"off", "previewTabRetained":true}
+  },
+  "service": {"origin": "http://127.0.0.1:4187/", "projectHealth": "hollow_city", "independentProcessObserved": true, "launcherReuse": "passed", "httpAfterLauncherExit": 200, "rebootPersistent": false}
+}

@@ -1,0 +1,49 @@
+{
+  "verifiedAt": "2026-12-01T03:03:00+08:00",
+  "project": "hollow_city",
+  "url": "http://127.0.0.1:4187/",
+  "sourceChecks": {
+    "syntaxFiles": 11,
+    "reachableModules": 27,
+    "physicsChecks": 7,
+    "armFixture": "arm-verification_20261201_relaxed.json",
+    "passed": true
+  },
+  "preview": {"reusedExistingService": true, "pid": 52968, "httpStatus": 200},
+  "browserChecks": [
+    "relaxed standing arms and visible gloves",
+    "forward walking",
+    "mouse yaw and pitch",
+    "fast walking with Shift+W",
+    "jump anticipation crouch",
+    "airborne knee tuck and heels slightly behind",
+    "landing and return to ground gait",
+    "R returns to entrance"
+  ],
+  "jumpObservation": {
+    "prepareCrouch": 0.1286,
+    "airborneSampleHeight": 0.563,
+    "returnedToGround": true
+  },
+  "final": {
+    "state": "playing",
+    "position": [0, 0, 11],
+    "grounded": true,
+    "motionPhase": "ground",
+    "quality": "high",
+    "characterVertices": 7434,
+    "outfitVertices": 62749,
+    "gloveTriangles": 2511,
+    "fps": 23,
+    "drawCalls": 149,
+    "triangles": 679149,
+    "newConsoleErrorsSinceReload": [],
+    "tabMarkedDeliverable": true
+  },
+  "limits": [
+    "Targeted clothing and pouch clearance, not full cloth self-collision.",
+    "Observed 18-24 FPS in sampled high-quality views; no cross-hardware guarantee.",
+    "Reload reset previous signal progress; persistence was not added.",
+    "No Blender model or live scene changed."
+  ]
+}
