@@ -10,6 +10,7 @@ export const ENEMY_ATTACKS={
   lunge:{windup:.78,active:.38,recovery:.9,range:1.12,damage:18},
   feather:{windup:.92,active:0,recovery:.92,range:14,damage:10}
 };
+export const PLAYER_ATTACKS={melee:{duration:.58,contact:.22,cooldown:.66},bolt:{duration:.46,contact:.16,cooldown:.85}};
 export function lineClear(world,a,b){
   const distance=Math.hypot(b.x-a.x,b.z-a.z),n=Math.max(1,Math.ceil(distance/.2));
   for(let i=1;i<n;i++){const t=i/n;if(blocked(world.obstacles,a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t,a.y))return false;}return true;
@@ -22,8 +23,9 @@ export function createCombat(world,emit=()=>{}){
   let active=false,ready=false,engaged=false,health=100,energy=100,invulnerable=0,dodgeProtected=0;
   let meleeCd=0,boltCd=0,dodgeCd=0,sequence=0,attackPose=0,dash=0,dashX=0,dashZ=0,won=false;
   let hurtStun=0,recoil=0,recoilX=0,recoilZ=0,counterReady=0,dodgeRewarded=false,metrics;
+  let playerAttack=null,dodgePose=0,hurtPose=0,impactHold=0;
   const enemies=[],projectiles=[],enemyProjectiles=[];
-  function clearMotion(){dash=attackPose=invulnerable=dodgeProtected=meleeCd=boltCd=dodgeCd=hurtStun=recoil=counterReady=0;projectiles.length=enemyProjectiles.length=0;}
+  function clearMotion(){dash=attackPose=invulnerable=dodgeProtected=meleeCd=boltCd=dodgeCd=hurtStun=recoil=counterReady=dodgePose=hurtPose=impactHold=0;playerAttack=null;projectiles.length=enemyProjectiles.length=0;}
   function reset(){
     enemies.splice(0,enemies.length,...ENEMY_SPAWNS.map((p,id)=>({...p,id,hp:p.maxHp,phase:'hunt',timer:0,duration:1,cooldown:.3+id*.45,flash:0,poise:0,facing:0,attack:'claw',chain:0,didHit:false,cycles:0})));
     health=energy=100;engaged=false;won=false;clearMotion();
@@ -59,7 +61,7 @@ export function createCombat(world,emit=()=>{}){
       if(dodgeProtected>0&&!dodgeRewarded){dodgeRewarded=true;metrics.evades++;energy=Math.min(100,energy+8);counterReady=1.2;emit({type:'evade',x:p.x,y:p.y+.12,z:p.z,kind});}
       return;
     }
-    health=Math.max(0,health-damage);metrics.enemyHits++;invulnerable=.62;hurtStun=.24;recoil=.18;dash=attackPose=0;
+    health=Math.max(0,health-damage);metrics.enemyHits++;invulnerable=.62;hurtStun=.24;recoil=.18;hurtPose=.44;dash=attackPose=dodgePose=impactHold=0;playerAttack=null;
     const distance=Math.hypot(p.x-source.x,p.z-source.z)||1;recoilX=(p.x-source.x)/distance*4;recoilZ=(p.z-source.z)/distance*4;
     emit({type:'hurt',health,damage,x:p.x,y:p.y+1,z:p.z,kind});
   }
@@ -125,11 +127,30 @@ export function createCombat(world,emit=()=>{}){
       if(health<=0)break;
     }
   }
-  function step(dt,p){
+  function updateAttack(dt,p,yaw){
+    const a=playerAttack;if(!a)return;
+    if(Number.isFinite(yaw)&&!a.resolved)a.yaw=yaw;
+    if(impactHold>0){const held=Math.min(dt,impactHold);impactHold-=held;dt-=held;if(dt<=0)return;}
+    a.elapsed+=dt;attackPose=Math.max(0,a.duration-a.elapsed);
+    if(!a.resolved&&a.elapsed>=PLAYER_ATTACKS[a.kind].contact){
+      a.resolved=true;const fx=Math.sin(a.yaw),fz=Math.cos(a.yaw);
+      if(a.kind==='melee'){
+        emit({type:'slash',x:p.x,y:p.y+1.13,z:p.z,yaw:a.yaw,sequence:a.sequence});let connected=false;
+        for(const e of enemies){const dx=e.x-p.x,dz=e.z-p.z,d=Math.hypot(dx,dz);if(e.hp>0&&Math.abs(e.y-p.y)<1.4&&d<2.75&&(d<.7||(dx*fx+dz*fz)/d>Math.cos(1.1))&&lineClear(world,p,e)){hit(e,a.damage,p);connected=true;}}
+        if(connected)impactHold=.055;
+      }else{
+        const x=p.x+fx*.55-Math.cos(a.yaw)*.18,z=p.z+fz*.55+Math.sin(a.yaw)*.18;
+        projectiles.push({x,y:p.y+1.28,z,groundY:p.y,dx:fx,dz:fz,life:.78});emit({type:'cast',x,y:p.y+1.28,z});
+      }
+    }
+    if(a.elapsed>=a.duration){playerAttack=null;attackPose=0;}
+  }
+  function step(dt,p,yaw){
     invulnerable=Math.max(0,invulnerable-dt);dodgeProtected=Math.max(0,dodgeProtected-dt);meleeCd-=dt;boltCd-=dt;dodgeCd-=dt;
-    dash=Math.max(0,dash-dt);attackPose=Math.max(0,attackPose-dt);hurtStun=Math.max(0,hurtStun-dt);recoil=Math.max(0,recoil-dt);counterReady=Math.max(0,counterReady-dt);energy=Math.min(100,energy+dt*14);
+    dash=Math.max(0,dash-dt);dodgePose=Math.max(0,dodgePose-dt);hurtPose=Math.max(0,hurtPose-dt);hurtStun=Math.max(0,hurtStun-dt);recoil=Math.max(0,recoil-dt);counterReady=Math.max(0,counterReady-dt);energy=Math.min(100,energy+dt*14);
     for(const e of enemies)e.flash=Math.max(0,e.flash-dt);
     if(health<=0)return;
+    updateAttack(dt,p,yaw);
     for(let i=projectiles.length-1;i>=0;i--){
       const b=projectiles[i];b.life-=dt;const n=Math.max(1,Math.ceil(18*dt/.15));
       for(let s=0;s<n&&b.life>0;s++){
@@ -153,7 +174,8 @@ export function createCombat(world,emit=()=>{}){
   return {
     enemies,projectiles,enemyProjectiles,
     get active(){return active;},get health(){return health;},get energy(){return energy;},get pose(){return attackPose;},get dash(){return dash;},get flinch(){return hurtStun/.24;},get defeated(){return health<=0;},
-    get movementScale(){return hurtStun>0?.35:attackPose>.13?.78:1;},
+    get movementScale(){return hurtStun>0?.35:playerAttack&&!playerAttack.resolved?.62:playerAttack?.85:1;},
+    get playerMotion(){return {attack:playerAttack?{kind:playerAttack.kind,progress:Math.min(1,playerAttack.elapsed/playerAttack.duration),sequence:playerAttack.sequence,impactHold:impactHold>0}:null,dodge:dodgePose>0?{progress:1-dodgePose/.5,x:dashX,z:dashZ}:null,hurt:hurtPose>0?{progress:1-hurtPose/.44,x:recoilX/4,z:recoilZ/4}:null};},
     get cue(){
       if(!active)return counterReady>0?'擦身閃避 · 燈刃反擊強化':'燈芯已安定';
       if(hurtStun>0)return '受到攻擊 · 移動拉開距離';if(counterReady>0)return '擦身閃避 · 立即用 J 反擊';
@@ -167,20 +189,21 @@ export function createCombat(world,emit=()=>{}){
       if(!ready||health<=0||(hurtStun>.12&&kind!=='dodge'))return false;
       if(active&&!inArena(p)&&kind!=='dodge')return false;
       const fx=Math.sin(yaw),fz=Math.cos(yaw);
-      if(kind==='melee'&&meleeCd<=0){
-        meleeCd=.46;attackPose=.34;sequence++;const damage=counterReady>0?30:20;counterReady=0;
-        emit({type:'slash',x:p.x,y:p.y+1,z:p.z,yaw,sequence});
-        for(const e of enemies){const dx=e.x-p.x,dz=e.z-p.z,d=Math.hypot(dx,dz);if(e.hp>0&&Math.abs(e.y-p.y)<1.4&&d<2.75&&(d<.7||(dx*fx+dz*fz)/d>Math.cos(1.1))&&lineClear(world,p,e))hit(e,damage,p);}return true;
+      if(kind==='melee'&&meleeCd<=0&&!playerAttack&&dodgePose<.18){
+        meleeCd=PLAYER_ATTACKS.melee.cooldown;attackPose=PLAYER_ATTACKS.melee.duration;dodgePose=hurtPose=0;sequence++;const damage=counterReady>0?30:20;counterReady=0;
+        playerAttack={kind,duration:attackPose,elapsed:0,yaw,sequence,damage,resolved:false};return true;
       }
-      if(kind==='bolt'&&boltCd<=0&&energy>=20){
-        energy-=20;boltCd=.85;attackPose=.3;projectiles.push({x:p.x+fx*.5,y:p.y+1,z:p.z+fz*.5,groundY:p.y,dx:fx,dz:fz,life:.78});emit({type:'cast',x:p.x+fx*.5,y:p.y+1,z:p.z+fz*.5});return true;
+      if(kind==='bolt'&&boltCd<=0&&energy>=20&&!playerAttack&&dodgePose<.18){
+        energy-=20;boltCd=PLAYER_ATTACKS.bolt.cooldown;attackPose=PLAYER_ATTACKS.bolt.duration;dodgePose=hurtPose=0;
+        playerAttack={kind,duration:attackPose,elapsed:0,yaw,sequence:0,resolved:false};return true;
       }
       if(kind==='dodge'&&dodgeCd<=0&&energy>=18){
-        energy-=18;dodgeCd=.95;dash=.27;invulnerable=dodgeProtected=.4;dodgeRewarded=false;recoil=hurtStun=0;
+        energy-=18;dodgeCd=.95;dash=.27;dodgePose=.5;invulnerable=dodgeProtected=.4;dodgeRewarded=false;recoil=hurtStun=hurtPose=attackPose=impactHold=0;playerAttack=null;
         const n=Math.hypot(move.x,move.z);dashX=n?move.x/n:fx;dashZ=n?move.z/n:fz;emit({type:'dodge',x:p.x,y:p.y+.4,z:p.z});return true;
       }return false;
     },
     dashVelocity(){return {x:(dash>0?dashX*7:0)+(recoil>0?recoilX*recoil/.18:0),z:(dash>0?dashZ*7:0)+(recoil>0?recoilZ*recoil/.18:0)};},
+    cancelPlayerMotion(){playerAttack=null;attackPose=dodgePose=hurtPose=impactHold=dash=recoil=hurtStun=0;projectiles.length=0;},
     resolveContacts(p){
       if(!active||!inArena(p))return;
       for(const e of enemies){
@@ -189,7 +212,7 @@ export function createCombat(world,emit=()=>{}){
         if(!blocked(world.obstacles,x,z,p.y)){p.x=x;p.z=z;}
       }
     },
-    update(dt,p){const n=Math.max(1,Math.ceil(dt/.025));for(let i=0;i<n;i++)step(dt/n,p);},
-    snapshot(){return {active,engaged,health,energy:Math.round(energy),remaining:enemies.filter(e=>e.hp>0).length,projectiles:projectiles.length,enemyProjectiles:enemyProjectiles.length,counterReady:counterReady>0,cue:this.cue,metrics:JSON.parse(JSON.stringify(metrics)),enemies:enemies.map(e=>({id:e.id,name:e.name,role:e.role,hp:e.hp,maxHp:e.maxHp,x:+e.x.toFixed(2),z:+e.z.toFixed(2),phase:e.phase,attack:e.attack,timer:+e.timer.toFixed(2),facing:+e.facing.toFixed(2)}))};}
+    update(dt,p,yaw){const n=Math.max(1,Math.ceil(dt/.025));for(let i=0;i<n;i++)step(dt/n,p,yaw);},
+    snapshot(){return {active,engaged,health,energy:Math.round(energy),remaining:enemies.filter(e=>e.hp>0).length,projectiles:projectiles.length,enemyProjectiles:enemyProjectiles.length,counterReady:counterReady>0,cue:this.cue,playerMotion:this.playerMotion,metrics:JSON.parse(JSON.stringify(metrics)),enemies:enemies.map(e=>({id:e.id,name:e.name,role:e.role,hp:e.hp,maxHp:e.maxHp,x:+e.x.toFixed(2),z:+e.z.toFixed(2),phase:e.phase,attack:e.attack,timer:+e.timer.toFixed(2),facing:+e.facing.toFixed(2)}))};}
   };
 }

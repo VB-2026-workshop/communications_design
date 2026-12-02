@@ -13,3 +13,5 @@
 
 - 第二版黑羽鴉人：依使用者兩張鴉人／鳥面具參考，自製曲面模型、分層實例化羽披、關節動畫與材質。參考圖不嵌入遊戲或公開倉庫；沒有新增第三方角色資產。
 - 第二版VFX技術參考：Three.js r180 [custom attributes points](https://github.com/mrdoob/three.js/blob/r180/examples/webgl_custom_attributes_points.html)、[selective Unreal Bloom](https://github.com/mrdoob/three.js/blob/r180/examples/webgl_postprocessing_unreal_bloom_selective.html)與[InstancedMesh文件](https://threejs.org/docs/pages/InstancedMesh.html)。本專案重新編寫粒子／刀光／星芒／固定池，仍使用現有MIT授權Three.js；未加入商用VFX包或其他執行函式庫。
+
+- 玩家戰鬥動作：在原Vanguard／Mixamo骨架上自製IK與髖／腰胸／手臂姿勢疊加，沿用原服裝蒙皮。燈刃、握柄、護手與掌心光由Three.js幾何／材質生成；未新增外部角色或動作捕捉資產。

@@ -40,21 +40,30 @@ export function createNaturalArms(T,root,bones){
           }
         }
         const handX=a.sign*lateral,dx=handX-shoulder.x,dz=handZ-shoulder.z,reach=(upperLength+lowerLength)*(.982-balance*.14-strike*.10);
-        const drop=Math.sqrt(Math.max(.04,reach*reach-dx*dx-dz*dz)),targetHand=shoulder.clone().add(new T.Vector3(dx,-drop,dz)),axis=targetHand.clone().sub(shoulder).normalize(),distance=shoulder.distanceTo(targetHand);
+        const drop=Math.sqrt(Math.max(.04,reach*reach-dx*dx-dz*dz)),targetHand=shoulder.clone().add(new T.Vector3(dx,-drop,dz));
+        const combat=motion.armTargets?.[a.side],combatWeight=combat?.weight??0;
+        if(combat){
+          targetHand.lerp(new T.Vector3(...combat.position),combatWeight);
+          // Crossing strikes stay in front of the coat; wind-up stays outside the shoulder.
+          if(Math.abs(targetHand.x-hipNow.x)<.30&&targetHand.z<hipNow.z-hipBind.z+.27&&targetHand.z>hipNow.z-hipBind.z-.20&&targetHand.y<hipNow.y+.45)targetHand.z=hipNow.z-hipBind.z+.27;
+          const offset=targetHand.clone().sub(shoulder),maximum=(upperLength+lowerLength)*.985;if(offset.length()>maximum)targetHand.copy(shoulder).add(offset.setLength(maximum));
+        }
+        const axis=targetHand.clone().sub(shoulder).normalize(),distance=shoulder.distanceTo(targetHand);
         const along=(upperLength*upperLength-lowerLength*lowerLength+distance*distance)/(2*distance),bend=Math.sqrt(Math.max(0,upperLength*upperLength-along*along)),bendPlane=new T.Vector3(a.sign*.12,0,1).projectOnPlane(axis).normalize();
         const targetElbow=shoulder.clone().addScaledVector(axis,along).addScaledVector(bendPlane,bend);
         aim(a.upper,a.lower,targetElbow.sub(shoulder));
         aim(a.lower,a.hand,targetHand.sub(localPoint(a.lower)));
-        aim(a.hand,a.middle,new T.Vector3(a.sign*.015,-1,swing*.4+.025));
+        const handDirection=new T.Vector3(a.sign*.015,-1,swing*.4+.025);if(combat)handDirection.lerp(new T.Vector3(...combat.handDirection),combatWeight);handDirection.normalize();
+        aim(a.hand,a.middle,handDirection);
         // Palms face the thighs, thumbs forward. Preserve a soft elbow and wrist.
-        to.set(a.sign*.015,-1,swing*.4+.025).normalize().applyQuaternion(rootQ);
+        to.copy(handDirection).applyQuaternion(rootQ);
         across.subVectors(a.index.getWorldPosition(v),a.pinky.getWorldPosition(new T.Vector3())).projectOnPlane(to).normalize();
-        desiredAcross.set(0,0,1).applyQuaternion(rootQ).projectOnPlane(to).normalize();
+        desiredAcross.set(0,combatWeight,1-combatWeight).applyQuaternion(rootQ).projectOnPlane(to).normalize();
         const angle=Math.atan2(to.dot(cross.crossVectors(across,desiredAcross)),across.dot(desiredAcross));
         delta.setFromAxisAngle(to,angle);rotateWorld(a.hand,delta);
         // Slightly curled fingers, not the source animation's weapon grip.
         const curlAxis=desiredAcross.clone();
-        for(const b of fingers.filter(b=>b.name.includes(a.side+'Hand'))){const number=Number(b.name.match(/(\d)$/)?.[1]??0);if(!number)continue;const thumb=b.name.includes('Thumb'),amount=thumb?.06:number===1?.06:number===2?.10:.07;delta.setFromAxisAngle(curlAxis,-a.sign*amount);rotateWorld(b,delta);}
+        for(const b of fingers.filter(b=>b.name.includes(a.side+'Hand'))){const number=Number(b.name.match(/(\d)$/)?.[1]??0);if(!number)continue;const thumb=b.name.includes('Thumb'),amount=(thumb?.06:number===1?.06:number===2?.10:.07)+(combat?.grip??0)*combatWeight*(thumb?.10:.44);delta.setFromAxisAngle(curlAxis,-a.sign*amount);rotateWorld(b,delta);}
       }
     },
     snapshot(){root.updateMatrixWorld(true);return Object.fromEntries(arms.map(a=>[a.side,{shoulder:localPoint(a.upper).toArray(),elbow:localPoint(a.lower).toArray(),wrist:localPoint(a.hand).toArray(),fingers:localPoint(a.middle).toArray()}]));}

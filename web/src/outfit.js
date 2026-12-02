@@ -5,6 +5,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createNaturalArms } from './natural-arms.js';
 import { addSleeveGuides } from './arm-proportions.js';
 import { createBodyMotion } from './body-motion.js';
+import { createPlayerCombatMotion } from './player-combat-motion.js';
 
 export async function loadExplorer(manager,{variant='explorer'}={}){
   const diver=variant==='diver';
@@ -139,15 +140,29 @@ export async function loadExplorer(manager,{variant='explorer'}={}){
   const contact=new THREE.Mesh(new THREE.PlaneGeometry(1.15,.85),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(shadowCanvas),transparent:true,depthWrite:false,opacity:.62}));contact.rotation.x=-Math.PI/2;contact.position.y=.022;root.add(contact);
   const naturalArms=createNaturalArms(THREE,root,bones);
   const bodyMotion=createBodyMotion(THREE,root,bones);
+  const combatMotion=diver?null:createPlayerCombatMotion(THREE,root,bones);
+  const lightBlade=new THREE.Group(),palmLight=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),new THREE.MeshBasicMaterial({color:new THREE.Color(1.4,2.7,3),transparent:true,depthWrite:false,toneMapped:false}));
+  if(!diver){
+    const hilt=new THREE.Mesh(new THREE.CylinderGeometry(.023,.028,.13,12),metal);lightBlade.add(hilt);
+    const guard=new THREE.Mesh(new THREE.TorusGeometry(.055,.009,6,16),metal);guard.rotation.x=Math.PI/2;guard.position.y=.065;lightBlade.add(guard);
+    const blade=new THREE.Mesh(new THREE.BoxGeometry(.032,.57,.019),new THREE.MeshBasicMaterial({color:new THREE.Color(2.8,1.85,.65),transparent:true,depthWrite:false,toneMapped:false}));blade.position.y=.37;lightBlade.add(blade);root.add(lightBlade,palmLight);
+  }
+  lightBlade.visible=palmLight.visible=false;
+  const propDirection=new THREE.Vector3(),propUp=new THREE.Vector3(0,1,0);
   const mixer=new THREE.AnimationMixer(model),actions={};for(const clip of gltf.animations){if(clip.name==='TPose')continue;actions[clip.name]=mixer.clipAction(clip);actions[clip.name].play();actions[clip.name].setEffectiveWeight(clip.name==='Idle'?1:0);}
   let walkWeight=0,runWeight=0;const outfitVertices=outfit.reduce((n,o)=>n+o.geometry.attributes.position.count,0);
   // A shared skeleton allows seams and accessories to be batched without losing skinning.
   const batches=new Map();for(const mesh of outfit){if(mesh===skirt)continue;if(!batches.has(mesh.material))batches.set(mesh.material,[]);batches.get(mesh.material).push(mesh);}
   for(const [material,meshes] of batches){const geometry=mergeGeometries(meshes.map(m=>m.geometry),false);if(!geometry)throw new Error('Garment batch attributes differ');for(const mesh of meshes){root.remove(mesh);mesh.geometry.dispose();}skin(geometry,material);}
   for(const mesh of root.children){if(!mesh.isSkinnedMesh)continue;const a=mesh.geometry.attributes;for(let i=0;i<a.position.count;i++){if(!Number.isFinite(a.position.getX(i)+a.position.getY(i)+a.position.getZ(i)))throw new Error('Invalid garment position');const sum=a.skinWeight.getX(i)+a.skinWeight.getY(i)+a.skinWeight.getZ(i)+a.skinWeight.getW(i);if(Math.abs(sum-1)>.0001)throw new Error('Invalid garment skin weights');}}
-  return {root,model,mixer,bones,vertices,outfitVertices,gloveTriangles,handPose:()=>naturalArms.snapshot(),motionState:()=>bodyMotion.snapshot(),update(dt,t,speed,grounded,fast,motion={}){
+  return {root,model,mixer,bones,vertices,outfitVertices,gloveTriangles,handPose:()=>naturalArms.snapshot(),motionState:()=>({...bodyMotion.snapshot(),combat:combatMotion?.snapshot()??null,lightBlade:lightBlade.visible}),update(dt,t,speed,grounded,fast,motion={}){
     contact.visible=grounded;const moving=speed>.1,blend=1-Math.exp(-dt*8);walkWeight=THREE.MathUtils.lerp(walkWeight,moving&&!fast&&grounded?1:0,blend);runWeight=THREE.MathUtils.lerp(runWeight,moving&&fast&&grounded?1:0,blend);
-    actions.Idle?.setEffectiveWeight(Math.max(0,1-walkWeight-runWeight));actions.Walk?.setEffectiveWeight(walkWeight);actions.Run?.setEffectiveWeight(runWeight);actions.Walk?.setEffectiveTimeScale(Math.max(.6,speed/2.45));mixer.update(dt);const pose=bodyMotion.update(dt,grounded,motion);naturalArms.update(dt,speed,grounded,{...pose,attack:motion.attack??0});
+    actions.Idle?.setEffectiveWeight(Math.max(0,1-walkWeight-runWeight));actions.Walk?.setEffectiveWeight(walkWeight);actions.Run?.setEffectiveWeight(runWeight);actions.Walk?.setEffectiveTimeScale(Math.max(.6,speed/2.45));mixer.update(dt);const pose=bodyMotion.update(dt,grounded,motion),fight=combatMotion?.update(dt,speed,grounded,motion.combat??{},pose)??{};naturalArms.update(dt,speed,grounded,{...pose,...fight});
+    const attack=motion.combat?.attack,melee=attack?.kind==='melee';lightBlade.visible=!diver&&melee&&attack.progress>.10&&attack.progress<.90;palmLight.visible=!diver&&attack?.kind==='bolt'&&attack.progress>.08&&attack.progress<.78;
+    if(lightBlade.visible||palmLight.visible){
+      root.updateMatrixWorld(true);const side=melee&&attack.sequence%2===0?'Left':'Right',hand=bones[boneIndex(side+'Hand')],finger=bones[boneIndex(side+'HandMiddle1')],wrist=root.worldToLocal(hand.getWorldPosition(new THREE.Vector3())),knuckle=root.worldToLocal(finger.getWorldPosition(new THREE.Vector3()));propDirection.subVectors(knuckle,wrist).normalize();lightBlade.position.copy(knuckle);lightBlade.quaternion.setFromUnitVectors(propUp,propDirection);palmLight.position.copy(knuckle).addScaledVector(propDirection,.05);
+      const fade=Math.min(1,attack.progress/.15,(1-attack.progress)/.16);for(const child of lightBlade.children)if(child.material.transparent)child.material.opacity=fade;palmLight.material.opacity=fade;
+    }
     const a=skirt.geometry.attributes.position;for(let i=0;i<a.count;i++){const y=skirtBase[i*3+1],amount=Math.max(0,(hip.y-y)/.72);a.setZ(i,skirtBase[i*3+2]+Math.sin(t*(moving?8:1.6)+skirtBase[i*3]*11)*.017*amount*(moving?2:1));}a.needsUpdate=true;
   }};
 }

@@ -12,7 +12,12 @@
     "rush damage stays consistent at 120 / 30 FPS and 150ms frames",
     "leave and retry clean hostile shots, recoil, counters and encounter statistics",
     "living enemies separate player bodies; defeated enemies do not block",
-    "one energy refund and counter opportunity per dodge"
+    "one energy refund and counter opportunity per dodge",
+    "melee pose, VFX and damage share a delayed contact; hit pose holds once",
+    "dodge cancels an uncommitted swing without phantom damage",
+    "incoming hit cancels windup and starts a directional recoil pose",
+    "cast projectile releases from the raised-palm height after anticipation",
+    "new actions replace recovery poses; checkpoints cancel queued attacks and visuals"
   ],
   "attacks": {
     "claw": {
@@ -35,6 +40,18 @@
       "recovery": 0.92,
       "range": 14,
       "damage": 10
+    }
+  },
+  "playerAttacks": {
+    "melee": {
+      "duration": 0.58,
+      "contact": 0.22,
+      "cooldown": 0.66
+    },
+    "bolt": {
+      "duration": 0.46,
+      "contact": 0.16,
+      "cooldown": 0.85
     }
   }
 }

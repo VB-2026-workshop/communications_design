@@ -1,0 +1,45 @@
+{
+  "passed": true,
+  "source": "actual explorer.glb rig",
+  "checks": [
+    "both hands perform wide windup / contact / recovery arcs with spine twist and planted feet",
+    "cast raises and extends the right palm",
+    "four dodge directions bend knees and step without rotating the rear-view root",
+    "hit reaction recoils the torso and braces the hands",
+    "walking attacks and recoil preserve foot height before the crouch overlay",
+    "combat overlay preserves airborne leg tuck",
+    "combat pose remains correct after world translation and yaw",
+    "finite matrices, original arm proportions and continuous sleeve cuffs throughout all samples"
+  ],
+  "samples": {
+    "Right": {
+      "wristSpan": 0.6197629473665475,
+      "forwardSpan": 0.5391629715158615,
+      "maxWristHeight": 1.3389351591326637,
+      "crouch": 0.085,
+      "twist": 0.55,
+      "maxPlantError": 0.0315889618723601,
+      "phases": [
+        "windup",
+        "swing",
+        "recover"
+      ]
+    },
+    "Left": {
+      "wristSpan": 0.6365811563783635,
+      "forwardSpan": 0.555341454699289,
+      "maxWristHeight": 1.338935172292283,
+      "crouch": 0.085,
+      "twist": 0.55,
+      "maxPlantError": 0.0324226463580507,
+      "phases": [
+        "windup",
+        "swing",
+        "recover"
+      ]
+    }
+  },
+  "castReach": 0.48702609853842904,
+  "hurtLean": 0.28,
+  "movingFootMin": 0.11431019888937743
+}

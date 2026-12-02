@@ -43,8 +43,8 @@ export function createEncounterView(scene,combat){
   const ash=instancedPool(enemies[0].figure.feathers.geometry,new T.MeshStandardMaterial({color:0x455364,roughness:.65,metalness:.15,side:T.DoubleSide,transparent:true,opacity:.8}),CAP.feathers);
   const rp=[],rc=[],ri=[];
   for(let i=0;i<=48;i++){
-    const t=i/48,a=(t*1.45-.78)*Math.PI,width=Math.sin(t*Math.PI)*.42;
-    for(let edge=0;edge<3;edge++){const radius=1.75+edge*width*.5;rp.push(Math.cos(a)*radius,Math.sin(a)*radius,0);rc.push(edge===1?3.5:1.4,edge===1?2.7:.65,edge===1?1.25:.16);}
+    const t=i/48,a=(t*.74-.37)*Math.PI,width=Math.sin(t*Math.PI)*.42;
+    for(let edge=0;edge<3;edge++){const radius=1.75+edge*width*.5;rp.push(Math.sin(a)*radius,Math.cos(a)*radius,0);rc.push(edge===1?3.5:1.4,edge===1?2.7:.65,edge===1?1.25:.16);}
     if(i<48)for(let edge=0;edge<2;edge++){const j=i*3+edge;ri.push(j,j+1,j+3,j+1,j+4,j+3);}
   }
   const ribbon=new T.BufferGeometry();ribbon.setAttribute('position',new T.Float32BufferAttribute(rp,3));ribbon.setAttribute('color',new T.Float32BufferAttribute(rc,3));ribbon.setIndex(ri);
@@ -109,7 +109,7 @@ export function createEncounterView(scene,combat){
         }else{dummy.position.set(0,-10000,0);dummy.scale.setScalar(0);}dummy.updateMatrix();pool.mesh.setMatrixAt(i,dummy.matrix);
       }pool.mesh.instanceMatrix.needsUpdate=true;pool.mesh.visible=live>0;return live;}
       const liveStreaks=updateInstances(streaks,false),liveFeathers=updateInstances(ash,true);
-      for(const a of arcs){a.life=Math.max(0,a.life-dt);a.group.visible=a.life>0;if(a.life){const p=1-a.life/a.total;a.mesh.rotation.set(Math.PI/2-.28*a.direction,0,a.direction*(p*2.1-.9));a.mesh.material.opacity=Math.sin(Math.PI*Math.sqrt(p))*.85;a.mesh.scale.setScalar(.72+p*.6);}}
+      for(const a of arcs){a.life=Math.max(0,a.life-dt);a.group.visible=a.life>0;if(a.life){const p=1-a.life/a.total;a.mesh.rotation.set(Math.PI/2-.28*a.direction,0,a.direction*(p*.5-.25));a.mesh.material.opacity=Math.sin(Math.PI*Math.sqrt(p))*.85;a.mesh.scale.setScalar(.72+p*.6);}}
       for(const r of rings){r.life=Math.max(0,r.life-dt);r.mesh.visible=r.life>0;if(r.life){const p=1-r.life/r.total;r.mesh.scale.setScalar(.2+p*r.radius);r.mesh.material.opacity=(1-p)*.75;}}
       for(const f of flashes){f.life=Math.max(0,f.life-dt);f.mesh.visible=f.life>0;if(f.life){if(camera)f.mesh.quaternion.copy(camera.quaternion);f.mesh.scale.setScalar(f.scale*(.6+f.life/f.total*.4));f.mesh.material.uniforms.fade.value=f.life/f.total;}}
       trailTick+=dt;for(let i=0;i<bolts.length;i++){const b=combat.projectiles[i];bolts[i].visible=!!b;if(b){bolts[i].position.set(b.x,b.y,b.z);if(trailTick>.035)burst(b.x,b.y,b.z,4,0x9de8ed,.45);}}

@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-02",
+  "timezone": "Asia/Taipei",
+  "method": "CUA keyboard / mouse UI and DOM diagnostic observations",
+  "checks": [
+    "left and right melee windup, swing and recovery visible",
+    "held light blade follows glove during swing",
+    "cast raises the right palm and launches after anticipation",
+    "forward and lateral low-step dodge",
+    "directional recoil and guarded hands after damage",
+    "moving-recoil foot contact corrected",
+    "complete trio victory with new timings",
+    "logo mouse click opens same modal text as Esc",
+    "logo Enter and Space activation",
+    "paused movement input keeps position fixed",
+    "logo and Esc share map-close behavior",
+    "return preserves exact exploration position"
+  ],
+  "observed": {
+    "swing": {
+      "activeHand": "Left",
+      "progress": 0.167,
+      "crouch": 0.039,
+      "twist": 0.327,
+      "wrist": [
+        0.5486,
+        1.2256,
+        -0.0165
+      ],
+      "lightBlade": true
+    },
+    "dodge": {
+      "progress": 0.401,
+      "crouch": 0.22,
+      "lean": [
+        0.24,
+        0
+      ],
+      "health": 100
+    },
+    "hurt": {
+      "progress": 0.372,
+      "crouch": 0.1,
+      "lean": [
+        0.018,
+        0.229
+      ],
+      "health": 86
+    },
+    "fixedRecoilFootY": [
+      0.13513,
+      0.11823
+    ],
+    "victory": {
+      "health": 100,
+      "remaining": 0,
+      "engagedSeconds": 11.1136,
+      "attacks": {
+        "claw": 3,
+        "lunge": 1,
+        "feather": 3
+      },
+      "enemyHits": 4,
+      "evades": 1,
+      "playerHits": 13
+    }
+  },
+  "logo": {
+    "sameModalText": true,
+    "keyboardEnter": true,
+    "keyboardSpace": true,
+    "ariaExpanded": true,
+    "pausedPositionFrozen": true
+  },
+  "return": {
+    "before": [
+      2.121,
+      -7.2,
+      -195.744
+    ],
+    "after": [
+      2.121,
+      -7.2,
+      -195.744
+    ],
+    "equal": true
+  },
+  "final": {
+    "state": "playing",
+    "stage": "complete",
+    "signals": 3,
+    "quality": "high"
+  },
+  "consoleErrors": 0,
+  "scope": "Final pose verification and victory at high quality; no new FPS benchmark or full beacon-route replay."
+}
