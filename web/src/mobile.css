@@ -27,3 +27,22 @@ button,select,input{touch-action:manipulation}
 @media(orientation:landscape) and (max-height:600px){.touch-mode .brand>div{display:none}.touch-mode .brand,.touch-mode .top-right{top:max(8px,env(safe-area-inset-top))}.touch-mode .route-card{top:65px;width:122px}.touch-mode .route-card canvas{height:76px}.touch-mode .route-card p{display:none}.touch-mode .combat-hud{top:65px;width:172px}.touch-mode .journal{left:205px;right:158px;top:14px;padding:7px;justify-content:center}.touch-mode .location{display:none}.touch-mode .intro{top:13%;left:9%}.touch-mode .intro h1{font-size:28px;margin:12px 0}.touch-mode .intro p{display:none}.touch-mode .intro .enter-button{margin-top:14px}.touch-mode .intro .mobile-help{margin-top:10px}.touch-mode .notice{top:24%}#move-stick{width:104px;height:104px;bottom:calc(20px + env(safe-area-inset-bottom))}#stick-knob{left:29px;top:29px}.touch-action{height:47px;min-width:50px}.touch-combat{grid-template-columns:repeat(3,50px);gap:6px}.touch-actions{bottom:calc(14px + env(safe-area-inset-bottom));gap:6px}.touch-mode #interaction{bottom:40%;}.touch-mode .dialogue-copy p{font-size:14px}.touch-mode .dialogue-card{padding:14px 20px}}
 
 .guard-status{font-size:12px;line-height:1.6;color:#a6c7c2;margin:9px 0 0}.combat-keys{flex-wrap:wrap}.touch-mode .guard-status{font-size:10px;margin:5px 0 0}
+
+/* Keep the action clear; exploration UI returns when the encounter is left. */
+body.combat-focus .journal,body.combat-focus .notice,body.combat-focus .interaction,body.combat-focus .location,body.combat-focus .compass,body.combat-focus .hud-bottom,body.combat-focus .combat-keys,body.combat-focus .enemy-intent,body.combat-focus .combat-hud>.eyebrow,body.combat-focus .guard-status:not(.active){display:none}
+body.combat-focus .route-card{width:auto;padding:0;background:transparent;border:0;backdrop-filter:none}
+body.combat-focus .route-card canvas,body.combat-focus .route-card p,body.combat-focus .route-card small,body.combat-focus .route-heading>span{display:none}
+body.combat-focus #open-map{padding:6px 12px;min-height:44px;border:1px solid #b9b99a50;border-radius:8px;background:#10262980}
+body.combat-focus .combat-hud{width:185px;padding:9px 12px;background:#102629a8}
+body.combat-focus #enemy-count{font-size:12px;line-height:1.6;margin:7px 0 0}
+body.touch-mode.combat-focus .combat-hud{width:154px;padding:7px 9px}
+body.touch-mode.combat-focus #enemy-count{font-size:11px;margin:5px 0 0}
+
+/* Intrinsic grid rows keep translated / wrapped map copy above the quest. */
+#exploration-hud{display:contents}
+@media(orientation:portrait){
+  body.touch-mode #exploration-hud{display:grid;position:fixed;top:77px;left:max(16px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));grid-template-columns:minmax(0,1fr) 132px;row-gap:10px;pointer-events:none}
+  body.touch-mode #exploration-hud .route-card{position:static;grid-column:2;grid-row:1;width:132px;justify-self:end;pointer-events:auto}
+  body.touch-mode #exploration-hud .journal{position:static;grid-column:1/-1;grid-row:2;width:auto;max-width:none}
+  body.touch-mode.combat-focus #exploration-hud .route-card{width:auto}
+}

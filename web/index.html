@@ -13,14 +13,16 @@
 <body>
   <canvas id="world" tabindex="0" aria-label="霧底城 3D 遊戲。WASD 移動、Space 跳躍、滑鼠拖曳轉向、E 互動、M 地圖、U 燈刃、I 光束、O 重擊、H 防護、Q 閃避。"></canvas>
   <div id="vignette" aria-hidden="true"></div>
-  <header class="brand"><button id="brand-pause" class="sigil" type="button" aria-label="暫停與設定" aria-haspopup="dialog" aria-controls="pause" aria-expanded="false" title="暫停與設定（Esc）" disabled>H</button><div><span class="brand-name">HOLLOW CITY</span><span class="brand-sub">霧 底 城</span></div></header>
+  <header class="brand"><span class="sigil" aria-hidden="true">H</span><div><span class="brand-name">HOLLOW CITY</span><span class="brand-sub">霧 底 城</span></div></header>
   <div class="top-right"><span class="world-tag">地表之下，生活仍在繼續</span><button id="sound" class="icon-button" aria-label="開啟環境聲" title="環境聲">聲音 <span>關</span></button><button id="settings" class="icon-button" aria-label="開啟設定">設定</button></div>
   <div class="compass" aria-label="方位"><span>W</span><i></i><span id="bearing">N</span><i></i><span>E</span></div>
   <section id="loading" class="loading"><div class="loading-mark">H</div><p>正在喚醒地下城</p><div class="load-track"><span id="load-bar"></span></div><small id="load-text">載入世界與拓荒者</small></section>
   <main id="intro" class="intro hidden"><div class="eyebrow"><span></span> AN EXPLORATION EXPERIENCE</div><h1>光照不到的地方，<br>也有一座城。</h1><p>循著霧中的燈火，走進岩層深處。<br>這裡沒有既定的路，只有尚未抵達的地方。</p><button id="enter" class="enter-button">進入霧底城 <span class="button-key">ENTER</span></button><div class="mobile-help">左側搖桿移動 · 推滿快走<br>右側空白處滑動轉向 · 點按按鈕跳躍與互動</div><div class="intro-controls"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移動</span><span><kbd>SPACE</kbd> 跳躍</span><span>滑鼠拖曳 轉向</span></div></main>
   <aside id="location" class="location"><span class="location-line"></span><div><div class="eyebrow">THE UNDERCITY · SECTOR 07</div><h2 id="place-name">下層入口</h2><p id="place-detail">深度 −218 m <span>／</span> 霧底集市</p></div></aside>
+  <div id="exploration-hud">
   <div id="journal" class="journal hidden"><span class="journal-icon">◇</span><div><span id="chapter-label" class="eyebrow">第一章 · 沉鐘的回聲</span><p id="quest-title">在霧底城找到三座訊號燈</p><span id="progress">0 / 3 已發現</span></div></div>
   <aside id="route-card" class="route-card"><div class="route-heading"><span>路線導引</span><button id="open-map" aria-label="展開路線地圖">地圖 <kbd>M</kbd></button></div><canvas id="minimap" width="260" height="200" aria-label="地下城路線圖"></canvas><p id="route-target">尋找三座訊號燈</p><small id="save-indicator">自動保存探索進度</small></aside>
+  </div>
   <aside id="combat-hud" class="combat-hud hidden"><span class="eyebrow">燈芯共鳴</span><div class="vital"><span>生命</span><div><i id="health-fill"></i></div><span id="health-value">100</span></div><div class="vital energy"><span>光能</span><div><i id="energy-fill"></i></div><span id="energy-value">100</span></div><p id="enemy-count">黑羽仍在沉睡</p><p id="enemy-intent" class="enemy-intent">踏入水閘，黑羽即將迎戰</p><div class="combat-keys"><span><kbd>U</kbd> 燈刃</span><span><kbd>I</kbd> 光束</span><span><kbd>O</kbd> 重擊</span><span><kbd>H</kbd> 防護</span><span><kbd>Q</kbd> 閃避</span></div><p id="guard-status" class="guard-status">防護就緒 · 準時防禦可強化反擊</p></aside>
   <div id="damage-wash" aria-hidden="true"></div>
   <div id="notice" class="notice" role="status"></div>

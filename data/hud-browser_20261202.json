@@ -1,0 +1,86 @@
+{
+  "version": "1.5.1",
+  "date": "2026-12-02",
+  "method": "CUA native browser interactions and read-only DOM observations",
+  "portrait": [
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "mapBottom": 236.5,
+      "journalTop": 246.5,
+      "gap": 10
+    },
+    {
+      "viewport": [
+        360,
+        780
+      ],
+      "gap": 10
+    }
+  ],
+  "landscape": {
+    "viewport": [
+      844,
+      390
+    ],
+    "mapJournalOverlap": false
+  },
+  "combat": {
+    "focused": true,
+    "hidden": [
+      "journal",
+      "notice",
+      "minimap",
+      "idle guard help"
+    ],
+    "retained": [
+      "health",
+      "energy",
+      "enemy count",
+      "map button",
+      "touch controls",
+      "VFX"
+    ],
+    "observedVFX": {
+      "arcs": 1,
+      "particles": 15,
+      "capacity": {
+        "particles": 640,
+        "streaks": 64,
+        "feathers": 48,
+        "arcs": 6,
+        "rings": 8,
+        "flashes": 6
+      }
+    },
+    "guardCooldownVisible": "1.4秒",
+    "mapOpenClose": true
+  },
+  "restored": {
+    "position": [
+      0,
+      -3.6,
+      -153
+    ],
+    "focused": false,
+    "journal": true,
+    "map": true,
+    "oldNotice": ""
+  },
+  "settings": {
+    "logoTag": "SPAN",
+    "clickLogoState": "playing",
+    "settingsButtonWorks": true,
+    "escapeWorks": true,
+    "keyboardHGuardMaintained": true
+  },
+  "consoleErrors": [],
+  "physicalPhoneTested": false,
+  "notRun": [
+    "full chapter",
+    "whole battle victory",
+    "completed-trial UI in browser"
+  ]
+}

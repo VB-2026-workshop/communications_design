@@ -187,6 +187,7 @@ export function createCombat(world,emit=()=>{}){
     enemies,projectiles,enemyProjectiles,
     get active(){return active;},get health(){return health;},get energy(){return energy;},get pose(){return attackPose;},get dash(){return dash;},get flinch(){return hurtStun/.24;},get defeated(){return health<=0;},
     get guarding(){return guardTime>0?{remaining:guardTime,yaw:guardYaw}:null;},
+    get engaged(){return active&&engaged;},
     get guardStatus(){return {active:guardTime>0,remaining:+guardTime.toFixed(2),cooldown:+guardCooldown.toFixed(2)};},
     get movementScale(){return guardTime>0?.45:hurtStun>0?.35:playerAttack&&!playerAttack.resolved?.62:playerAttack?.85:1;},
     get playerMotion(){return {guard:guardTime>0?{progress:1-guardTime/PLAYER_GUARD.duration}:null,attack:playerAttack?{kind:playerAttack.kind,heavy:playerAttack.variant==='heavy',progress:Math.min(1,playerAttack.elapsed/playerAttack.duration),sequence:playerAttack.sequence,impactHold:impactHold>0}:null,dodge:dodgePose>0?{progress:1-dodgePose/.5,x:dashX,z:dashZ}:null,hurt:hurtPose>0?{progress:1-hurtPose/.44,x:recoilX/4,z:recoilZ/4}:null};},

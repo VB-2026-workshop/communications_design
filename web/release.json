@@ -1,6 +1,6 @@
 {
-  "version": "1.5.0",
-  "contentHash": "69bf99acd320e497a5b54ea582cbd9a9b9f0aaddd853db46a644f2f3eddc4623",
+  "version": "1.5.1",
+  "contentHash": "fec8eca759140d6f65759b2d4adcdd3fb64283c512b5c554bc7eaed3969a945f",
   "entry": "./",
   "controls": "U / I / O · H guard · Q dodge",
   "mobile": true

@@ -3,4 +3,4 @@
 
 .combat-hud .enemy-intent{color:#dfa692;font-size:13px;line-height:1.75;min-height:42px;margin:8px 0 12px;border-top:1px solid #b8957050;padding-top:9px;letter-spacing:.025em}body:not(.playing) .enemy-intent{display:none}@media(prefers-reduced-motion:reduce){#damage-wash,.vital i{transition:none}}
 
-.brand{z-index:8}.brand #brand-pause{pointer-events:auto;display:block;flex-shrink:0;padding:0;background:transparent;height:45px;transition:background .16s,border-color .16s}.brand #brand-pause:hover:not(:disabled),.brand #brand-pause[aria-expanded="true"]{background:#ddbc831a;border-color:#e7c68d}.brand #brand-pause:disabled{cursor:default;opacity:.6}
+.brand{z-index:8}.brand .sigil{display:block;flex-shrink:0;height:45px}
