@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "method": "ffmpeg decoding of actual final MP3 assets",
+  "results": [
+    {
+      "file": "beneath-the-stone.mp3",
+      "decodedFrames": 1638400,
+      "duration": 51.2,
+      "peak": 0.42033353447914124,
+      "rms": 0.0932699096029142,
+      "join": [
+        0.0004807664081454277,
+        0.0014607273042201996
+      ]
+    },
+    {
+      "file": "blackfeather-pulse.mp3",
+      "decodedFrames": 1638400,
+      "duration": 51.2,
+      "peak": 0.49346429109573364,
+      "rms": 0.12183147834669014,
+      "join": [
+        0.00796983391046524,
+        0.0001265108585357666
+      ]
+    }
+  ]
+}

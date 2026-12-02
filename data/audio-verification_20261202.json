@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "checks": [
+    "both original music files are present and match the rendered SHA-256 manifest",
+    "simultaneous loading starts exactly two phase-aligned loop sources; repeated starts do not duplicate them",
+    "combat adds tension gradually, repeated frames do not grow automation, pause ducks and depth darkens the mix",
+    "saved mute prevents unsolicited AudioContext creation; unmute, mute and replay reuse one context and two stems",
+    "music and ambience gains are independent and preferences survive a new game instance",
+    "backgrounding fades and suspends audio; returning resumes without adding voices"
+  ],
+  "title": "岩層之下 / Beneath the Stone",
+  "duration": 51.2,
+  "stems": [
+    {
+      "file": "beneath-the-stone.mp3",
+      "bytes": 820939
+    },
+    {
+      "file": "blackfeather-pulse.mp3",
+      "bytes": 820939
+    }
+  ],
+  "method": "real asset hashes plus controlled Web Audio lifecycle fixture; actual decoder/output checked in browser separately"
+}

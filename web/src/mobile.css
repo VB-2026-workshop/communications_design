@@ -46,3 +46,5 @@ body.touch-mode.combat-focus #enemy-count{font-size:11px;margin:5px 0 0}
   body.touch-mode #exploration-hud .journal{position:static;grid-column:1/-1;grid-row:2;width:auto;max-width:none}
   body.touch-mode.combat-focus #exploration-hud .route-card{width:auto}
 }
+
+.modal .score-caption{font-size:12px;line-height:1.6;color:#a6b9ad;margin:-10px 0 18px}

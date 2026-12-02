@@ -1,0 +1,57 @@
+{
+  "version": "1.6.0",
+  "method": "CUA browser interaction with native Web Audio decoder and DOM-backed audio meter",
+  "beforeGesture": {
+    "context": "not-started",
+    "rms": 0
+  },
+  "playing": {
+    "context": "running",
+    "ready": true,
+    "stems": 2,
+    "decodedDurations": [
+      51.2,
+      51.2
+    ],
+    "musicVolume": 1,
+    "ambienceVolume": 0,
+    "rms": 0.04159
+  },
+  "muted": {
+    "muted": true,
+    "enabled": false,
+    "rmsDuringFade": 0.00269
+  },
+  "musicAndAmbienceZero": {
+    "musicVolume": 0,
+    "ambienceVolume": 0,
+    "rms": 0
+  },
+  "loopWrapObserved": {
+    "beforePhase": 49.4,
+    "afterPhase": 0.38,
+    "stemsStayed": 2
+  },
+  "battle": {
+    "focused": true,
+    "intensity": 1,
+    "rms": 0.12258
+  },
+  "restoredPreferences": {
+    "music": 0.65,
+    "ambience": 0.3,
+    "muted": false,
+    "afterReloadContext": "not-started"
+  },
+  "mobile": {
+    "viewport": [
+      390,
+      844
+    ],
+    "twoSliders": true,
+    "scrollingSettings": true,
+    "viewportReset": true
+  },
+  "consoleErrors": [],
+  "notVerified": "Physical iOS/Android hardware and human perceptual audition; musical intent is based on original arrangement and signal / playback checks."
+}

@@ -1,16 +1,18 @@
 {
   "name": "hollow-city",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "private": true,
   "type": "module",
   "description": "Three.js illustrated underground city with story, combat and exploration",
   "scripts": {
     "start": "node scripts/launch-preview.cjs",
-    "check": "node scripts/verify.mjs && node scripts/verify-chapter.mjs && node scripts/verify-combat.mjs && node scripts/verify-player-motion.mjs && node scripts/verify-touch.mjs",
+    "check": "node scripts/verify.mjs && node scripts/verify-chapter.mjs && node scripts/verify-combat.mjs && node scripts/verify-player-motion.mjs && node scripts/verify-touch.mjs && node scripts/verify-audio.mjs",
     "check:arms": "node scripts/verify-arms.mjs",
     "check:raven": "node scripts/verify-raven.mjs",
     "check:combat": "node scripts/verify-combat.mjs",
     "check:motion": "node scripts/verify-player-motion.mjs",
-    "check:touch": "node scripts/verify-touch.mjs"
+    "check:touch": "node scripts/verify-touch.mjs",
+    "render:music": "node scripts/render-score.mjs",
+    "check:audio": "node scripts/verify-audio.mjs"
   }
 }

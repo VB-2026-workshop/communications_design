@@ -1,0 +1,46 @@
+{
+  "title": "岩層之下 / Beneath the Stone",
+  "description": "Original suspense / cinematic synth chamber score for HOLLOW CITY",
+  "bpm": 75,
+  "bars": 16,
+  "beatsPerBar": 4,
+  "duration": 51.2,
+  "sampleRate": 32000,
+  "channels": 2,
+  "key": "E minor with suspended / added-note harmony",
+  "instruments": [
+    "bowed synth strings",
+    "felt-piano motif",
+    "distant metallic chimes",
+    "sub-bass",
+    "muted pulse",
+    "low cinematic toms"
+  ],
+  "stems": [
+    {
+      "file": "beneath-the-stone.mp3",
+      "bytes": 820939,
+      "sha256": "f7dd7975e4ccc52b80ea255bb766708c8e34e9cb435622113afcf0aafa670ec8"
+    },
+    {
+      "file": "blackfeather-pulse.mp3",
+      "bytes": 820939,
+      "sha256": "5490071c3672bfb197a18724d836eca443eeb5f31bdffba007ff243410268f51"
+    }
+  ],
+  "provenance": "Composed and synthesized in scripts/render-score.mjs; no sampled recordings, external melodies or third-party music assets.",
+  "loop": "Both stems start on the same audio clock; circular reflections preserve tails.",
+  "stats": {
+    "base": {
+      "peak": 0.44237,
+      "rms": 0.09818,
+      "boundaryStep": 0
+    },
+    "tension": {
+      "peak": 0.51838,
+      "rms": 0.12826,
+      "boundaryStep": 0
+    }
+  },
+  "preview": "hollow-city-preview.mp3"
+}
