@@ -20,11 +20,15 @@ export function createPlayerCombatMotion(T,root,bones){
   let state={phase:'idle',progress:0,crouch:0,twist:0,lean:[0,0],activeHand:null};
   return {
     update(dt,speed,grounded,motion={},jump={phase:'ground'}){
-      const attack=motion.attack,dodge=motion.dodge,hurt=motion.hurt;
-      if(!attack&&!dodge&&!hurt){state={phase:'idle',progress:0,crouch:0,twist:0,lean:[0,0],activeHand:null};return {};}
+      const attack=motion.attack,dodge=motion.dodge,hurt=motion.hurt,guard=motion.guard;
+      if(!attack&&!dodge&&!hurt&&!guard){state={phase:'idle',progress:0,crouch:0,twist:0,lean:[0,0],activeHand:null};return {};}
       root.updateMatrixWorld(true);root.getWorldQuaternion(rootQ);
       let phase='idle',p=0,crouch=0,pitch=0,roll=0,twist=0,shiftX=0,shiftZ=0,weight=0,activeHand=null,grip=0;
       const targets={};let localDodge=new T.Vector3();
+      if(guard){
+        p=guard.progress;weight=smooth(p,0,.09);phase='guard';crouch=.07*weight;pitch=.08*weight;
+        for(const side of ['Left','Right']){const sign=side==='Right'?-1:1;targets[side]={position:[sign*.35,1.30,.32],weight,handDirection:[sign*.05,.35,.9],grip:.45};}
+      }
       if(attack){
         p=attack.progress;weight=envelope(p);const melee=attack.kind==='melee';phase=melee?(p<.27?'windup':p<.58?'swing':'recover'):'cast';activeHand=melee&&(attack.sequence%2===0)?'Left':'Right';
         const handXSign=activeHand==='Right'?-1:1,values=track([[0,0,0],[.24,-.42,.05],[.43,.55,.085],[.72,.28,.045],[1,0,0]],p);

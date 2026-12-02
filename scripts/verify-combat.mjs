@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import {createCombat,ENEMY_ATTACKS,PLAYER_ATTACKS} from '../web/src/combat.js';
+import {createCombat,ENEMY_ATTACKS,PLAYER_ATTACKS,PLAYER_DAMAGE,PLAYER_GUARD} from '../web/src/combat.js';
 const checks=[],hero=()=>({x:0,y:-3.6,z:-160});
 function fixture(role='all',obstacles=[]){const events=[],world={obstacles},battle=createCombat(world,e=>events.push({...e}));battle.start();if(role!=='all')battle.enemies.forEach(e=>{if(e.role!==role)e.hp=0;});return {battle,events,world};}
 function advance(battle,p,time,dt=1/120){for(let t=0;t<time-1e-8;t+=dt)battle.update(Math.min(dt,time-t),p);}
@@ -15,7 +15,7 @@ function advance(battle,p,time,dt=1/120){for(let t=0;t<time-1e-8;t+=dt)battle.up
   const {battle,events}=fixture('claw'),p=hero(),e=battle.enemies[0];e.x=0;e.z=-161.8;e.cooldown=0;
   battle.update(.01,p);assert.equal(e.phase,'windup');assert.equal(battle.health,100);
   advance(battle,p,.30);assert.equal(battle.health,100,'anticipation cannot damage');assert(battle.action('dodge',p,Math.PI,{x:1,z:0}));advance(battle,p,.34);
-  assert.equal(battle.health,100);assert(events.some(e=>e.type==='evade'));assert(battle.snapshot().counterReady);assert(battle.action('melee',p,Math.PI));advance(battle,p,.24);assert.equal(e.hp,e.maxHp-30,'timed dodge empowers counterattack');
+  assert.equal(battle.health,100);assert(events.some(e=>e.type==='evade'));assert(battle.snapshot().counterReady);assert(battle.action('melee',p,Math.PI));advance(battle,p,.24);assert.equal(e.hp,e.maxHp-36,'timed dodge empowers counterattack');
   checks.push('visible anticipation, timed dodge immunity and empowered counterattack');
 }
 {
@@ -36,7 +36,7 @@ function advance(battle,p,time,dt=1/120){for(let t=0;t<time-1e-8;t+=dt)battle.up
 }
 {
   const {battle}=fixture('feather'),p=hero(),e=battle.enemies[2];e.x=0;e.z=-166;e.cooldown=0;battle.update(.01,p);assert.equal(e.attack,'feather');assert(battle.action('bolt',p,Math.PI));advance(battle,p,.55);
-  assert.equal(e.hp,e.maxHp-30);assert.equal(e.phase,'stagger');assert.equal(battle.snapshot().metrics.interrupts,1);assert.equal(battle.enemyProjectiles.length,0);
+  assert.equal(e.hp,e.maxHp-36);assert.equal(e.phase,'stagger');assert.equal(battle.snapshot().metrics.interrupts,1);assert.equal(battle.enemyProjectiles.length,0);
   checks.push('light bolt interrupts an anticipating caster');
 }
 {
@@ -71,7 +71,7 @@ function advance(battle,p,time,dt=1/120){for(let t=0;t<time-1e-8;t+=dt)battle.up
 {
   const {battle,events}=fixture('claw'),p=hero(),e=battle.enemies[0];e.x=0;e.z=-162;e.cooldown=1000;
   assert(battle.action('melee',p,Math.PI));advance(battle,p,.15);assert.equal(e.hp,e.maxHp);assert.equal(events.filter(e=>e.type==='slash').length,0,'windup must not create an early effect');
-  advance(battle,p,.10);assert.equal(e.hp,e.maxHp-20);const contact=battle.playerMotion.attack.progress;assert(battle.playerMotion.attack.impactHold);advance(battle,p,.02);assert.equal(battle.playerMotion.attack.progress,contact,'contact pose must briefly hold');
+  advance(battle,p,.10);assert.equal(e.hp,e.maxHp-24);const contact=battle.playerMotion.attack.progress;assert(battle.playerMotion.attack.impactHold);advance(battle,p,.02);assert.equal(battle.playerMotion.attack.progress,contact,'contact pose must briefly hold');
   advance(battle,p,.6);assert.equal(events.filter(e=>e.type==='slash').length,1);assert.equal(battle.playerMotion.attack,null);
   checks.push('melee pose, VFX and damage share a delayed contact; hit pose holds once');
 }
@@ -97,4 +97,24 @@ function advance(battle,p,time,dt=1/120){for(let t=0;t<time-1e-8;t+=dt)battle.up
   battle.action('bolt',p,Math.PI);battle.cancelPlayerMotion();advance(battle,p,.5);assert.equal(battle.projectiles.length,0,'checkpoint cancellation must not release a queued shot');
   checks.push('new actions replace recovery poses; checkpoints cancel queued attacks and visuals');
 }
-const result={passed:true,checks,attacks:ENEMY_ATTACKS,playerAttacks:PLAYER_ATTACKS};await fs.writeFile(new URL('../data/combat-verification_20261202.json',import.meta.url),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result,null,2));
+{
+  const {battle,events}=fixture('claw'),p=hero(),e=battle.enemies[0];Object.assign(e,{x:0,z:-162,cooldown:1000});
+  assert(battle.action('heavy',p,Math.PI));advance(battle,p,.30);assert.equal(e.hp,e.maxHp);advance(battle,p,.08);assert.equal(e.hp,e.maxHp-42);assert(events.some(e=>e.type==='slash'&&e.heavy));assert(battle.energy<100);assert.equal(battle.action('melee',p,Math.PI),false);
+  checks.push('heavy attack spends energy, shares melee recovery and deals 42 damage only at contact');
+}
+{
+  const {battle}=fixture('claw'),p=hero(),e=battle.enemies[0];e.cooldown=1000;
+  assert(battle.guard(true,p,Math.PI));assert.equal(battle.energy,88);assert.equal(battle.action('melee',p,Math.PI),false);advance(battle,p,1.15);assert.equal(battle.guarding,null);assert(battle.snapshot().guard.cooldown>1.4);assert.equal(battle.guard(true,p,Math.PI),false);advance(battle,p,1.7);assert(battle.guard(true,p,Math.PI));battle.guard(false,p,Math.PI);assert.equal(battle.guarding,null);
+  checks.push('guard drains energy, expires after 1.1s, cannot restart during cooldown, and releases immediately');
+}
+for(const [facing,delay,expected] of [[Math.PI,0,100],[Math.PI,.25,96],[0,0,86]]){
+  const {battle}=fixture('claw'),p=hero(),e=battle.enemies[0];e.cooldown=1000;battle.guard(true,p,facing);advance(battle,p,delay);
+  Object.assign(e,{x:0,z:-161.7,phase:'strike',attack:'claw',duration:.18,timer:.18,facing:0,didHit:false});advance(battle,p,.02);assert.equal(battle.health,expected);
+  if(delay===0&&facing===Math.PI){assert.equal(battle.snapshot().metrics.perfectBlocks,1);assert(battle.snapshot().counterReady);battle.guard(false,p,Math.PI);e.cooldown=1000;e.phase='hunt';assert(battle.action('melee',p,Math.PI));advance(battle,p,.24);assert.equal(e.hp,e.maxHp-36);}
+}
+checks.push('front guard reduces damage, early perfect guard gives a 36-damage counter, rear attacks bypass protection');
+{
+  const {battle}=fixture('claw'),p=hero();battle.enemies[0].cooldown=1000;battle.guard(true,p,Math.PI);assert(battle.action('dodge',p,Math.PI));assert.equal(battle.guarding,null);battle.retry();assert.equal(battle.snapshot().guard.cooldown,0);assert.equal(battle.energy,100);
+  checks.push('dodge cancels guard; retry clears guard, cooldown and energy costs');
+}
+const result={passed:true,checks,attacks:ENEMY_ATTACKS,playerAttacks:PLAYER_ATTACKS,damage:PLAYER_DAMAGE,guard:PLAYER_GUARD};await fs.writeFile(new URL('../data/combat-verification_20261202.json',import.meta.url),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result,null,2));

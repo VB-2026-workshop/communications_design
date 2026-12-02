@@ -12,6 +12,7 @@ import {stepPlayer,supportHeight,blocked} from './physics.js';
 import {Ambience} from './audio.js';
 import {IllustrationPass} from './illustration.js';
 import {attachMouseLook} from './mouse-look.js';
+import {attachTouchControls} from './touch-controls.js';
 import {createCampaign,readSave,writeSave,STORY,SAVE_KEY} from './campaign.js';
 import {KEEPER,ARCHIVE} from './dungeon-layout.js';
 import {createDepthWorld} from './depth-world.js';
@@ -22,13 +23,16 @@ import {createRouteMap} from './route-map.js';
 const $=id=>document.getElementById(id),canvas=$('world'),keys=new Set(),audio=new Ambience();
 let storage;try{storage=window.localStorage;}catch{storage=null;}
 const saved=readSave(storage),campaign=createCampaign(saved);
-let state='loading',world,explorer,keeper,depth,combat,encounter,map,renderer,composer,bloom,fxaa,ink,scene,camera,sun,sky,trialOrigin=null,quality=['high','medium','low'].includes(saved?.quality)?saved.quality:'high';
+let state='loading',world,explorer,keeper,depth,combat,encounter,map,renderer,composer,bloom,fxaa,ink,scene,camera,sun,sky,trialOrigin=null,quality=['high','medium','low'].includes(saved?.quality)?saved.quality:(matchMedia('(pointer:coarse)').matches||Math.min(innerWidth,innerHeight)<=600?'low':'high');
 let yaw=Math.PI,targetYaw=Math.PI,pitch=.29,elapsed=0,last=performance.now(),near=null,noticeTimeout,frames=0,fps=0,fpsTime=0,jumpCharge=-1,autosave=0,flavor=false,frameError=false,npcTick=0;
 const player={position:new THREE.Vector3(),velocityY:0,grounded:true};
 const cameraPos=new THREE.Vector3(),lookTarget=new THREE.Vector3(),forward=new THREE.Vector3(),right=new THREE.Vector3(),cameraPivot=new THREE.Vector3();
-const mouseLook=attachMouseLook(canvas,{isPlaying:()=>state==='playing',turn:(dx,dy)=>{targetYaw+=dx;pitch=THREE.MathUtils.clamp(pitch+dy,-.10,.65);}});
+const turn=(dx,dy)=>{targetYaw+=dx;pitch=THREE.MathUtils.clamp(pitch+dy,-.10,.65);};
+const touch=attachTouchControls(canvas,{isPlaying:()=>state==='playing',turn,storage,action:code=>{if(state!=='playing')return;if(code==='KeyE')interact();else keys.add(code);}});
+const has=code=>keys.has(code)||touch.pressed(code);
+const mouseLook=attachMouseLook(canvas,{isPlaying:()=>state==='playing'&&!touch.enabled,turn});
 function error(e){console.error(e);state='error';$('brand-pause').disabled=true;$('loading').classList.add('hidden');$('error').classList.remove('hidden');$('error-message').textContent=e.message||String(e);}
-function notify(message){$('notice').textContent=message;$('notice').classList.add('show');clearTimeout(noticeTimeout);noticeTimeout=setTimeout(()=>$('notice').classList.remove('show'),5500);}
+function notify(message){$('notice').textContent=touch.copy(message);$('notice').classList.add('show');clearTimeout(noticeTimeout);noticeTimeout=setTimeout(()=>$('notice').classList.remove('show'),5500);}
 function save(){const ok=writeSave(storage,{...campaign.serialize(trialOrigin?.position??player.position,trialOrigin?.yaw??yaw),quality});$('save-indicator').textContent=ok?'探索進度已保存':'此瀏覽器無法保存進度';autosave=0;}
 function checkpoint(){if(campaign.armed)world.respawn=new THREE.Vector3(0,-3.6,-153);else if(campaign.stage==='maze'&&player.position.z<-107)world.respawn=new THREE.Vector3(0,-3.6,-110);else world.respawn=world.spawn.clone();if(['depth','complete'].includes(campaign.stage)&&player.position.z<-189)world.respawn=new THREE.Vector3(0,-7.2,-192);}
 function syncProgress(){
@@ -40,16 +44,16 @@ function syncProgress(){
   const content={signals:['點亮霧底城的三座訊號燈',campaign.found.filter(Boolean).length+' / 3 已連線','訊號完整後，新路線會顯現'],maze:['沿舊水道，尋找守望者沉鐘','新區域 · 舊水道已解鎖','金色路線通往守望者'],ambush:['擊退黑羽，淨化深層鎖芯','黑羽封鎖 · 戰鬥已開啟','穿過守望者後方的閘門'],depth:['循新路線抵達棄水檔案站','新區域 · 深層水道已解鎖','往下走，在檔案站按 E 連線'],complete:['第一章完成 · 沉鐘的回聲','檔案站已連線 · 深度 −225 m','可以繼續探索已解鎖的水道']}[campaign.stage];
   $('quest-title').textContent=content[0];$('progress').textContent=content[1];$('route-target').textContent=content[2];$('map-objective').textContent=content[0];$('combat-hud').classList.toggle('hidden',!campaign.armed);$('replay-encounter').classList.toggle('hidden',!['depth','complete'].includes(campaign.stage));checkpoint();
 }
-function cancelInput(){keys.clear();jumpCharge=-1;mouseLook.cancel();}
+function cancelInput(){keys.clear();jumpCharge=-1;mouseLook.cancel();touch.cancel();combat?.guard(false,player.position,yaw);}
 function setPause(paused){if(!['playing','intro','paused'].includes(state))return;if(paused){cancelInput();state='paused';$('pause').classList.remove('hidden');$('brand-pause').setAttribute('aria-expanded','true');save();$('resume').focus();}else{state=document.body.classList.contains('playing')?'playing':'intro';$('pause').classList.add('hidden');$('brand-pause').setAttribute('aria-expanded','false');canvas.focus();}}
 function handleEscape(){if(state==='dialogue')closeDialogue();else if(state==='map')toggleMap(false);else setPause(state!=='paused');}
 function enter(){if(state!=='intro')return;state='playing';document.body.classList.add('playing');$('journal').classList.remove('hidden');$('intro').classList.add('hidden');canvas.focus();if(saved)notify('已接續保存的探索進度');}
 function reset(){if(trialOrigin){replayEncounter();return;}combat.cancelPlayerMotion();checkpoint();player.position.copy(world.respawn);player.velocityY=0;player.grounded=true;cancelInput();yaw=targetYaw=Math.PI;pitch=.29;cameraPivot.copy(player.position);save();notify('已回到目前檢查點');}
-function retry(){combat.retry();player.position.set(0,-3.6,-153);player.velocityY=0;player.grounded=true;yaw=targetYaw=Math.PI;cameraPivot.copy(player.position);cancelInput();$('defeat').classList.add('hidden');state='playing';canvas.focus();notify('等黑羽蓄起紅光，按 Q 閃避；J 燈刃，F 光束');}
+function retry(){combat.retry();player.position.set(0,-3.6,-153);player.velocityY=0;player.grounded=true;yaw=targetYaw=Math.PI;cameraPivot.copy(player.position);cancelInput();$('defeat').classList.add('hidden');state='playing';canvas.focus();notify('等黑羽蓄起紅光，按 Q 閃避；U 燈刃，I 光束');}
 function replayEncounter(){
   if(!['depth','complete'].includes(campaign.stage))return;
   if(trialOrigin){player.position.copy(trialOrigin.position);yaw=targetYaw=trialOrigin.yaw;trialOrigin=null;combat.pacify();$('replay-encounter').textContent='重溫黑羽遭遇';notify('已返回探索位置，章節進度保持。');}
-  else{trialOrigin={position:player.position.clone(),yaw};combat.start();player.position.set(0,-3.6,-158);yaw=targetYaw=Math.PI;$('replay-encounter').textContent='離開試煉，返回探索位置';notify('黑羽試煉 · J 燈刃、F 光束、Q 閃避。可在設定返回探索位置。');}
+  else{trialOrigin={position:player.position.clone(),yaw};combat.start();player.position.set(0,-3.6,-158);yaw=targetYaw=Math.PI;$('replay-encounter').textContent='離開試煉，返回探索位置';notify('黑羽試煉 · U 燈刃、I 光束、O 重擊、H 防護、Q 閃避。可在設定返回探索位置。');}
   player.velocityY=0;player.grounded=true;cameraPivot.copy(player.position);cancelInput();setPause(false);save();
 }
 function restartChapter(){try{storage.setItem(SAVE_KEY+'.backup',JSON.stringify({...campaign.serialize(trialOrigin?.position??player.position,trialOrigin?.yaw??yaw),quality}));if(!writeSave(storage,{version:1,stage:'signals',found:[false,false,false],position:{x:0,y:0,z:11},yaw:Math.PI,quality}))throw Error();location.reload();}catch{notify('無法保存進度備份，這次沒有重新開始。');}}
@@ -58,11 +62,12 @@ function toggleMap(open=state!=='map'){if(open&&state!=='playing')return;if(!ope
 function showDialogue(){const line=flavor?{speaker:'沉鐘 · 守望者',text:campaign.stage==='ambush'?'黑羽先亮紅光，才會撲過來。別急著迎上去，讓光替你留出一點距離。': '聽見了嗎？更深處的水，已經開始流動。去檔案站吧。我會記住你帶回來的聲音。'}:campaign.story;$('speaker').textContent=line.speaker;$('dialogue-text').textContent=line.text;$('dialogue-page').textContent=flavor?'回聲':(campaign.page+1)+' / '+STORY.length;$('dialogue-next').innerHTML=(flavor?'暫別':campaign.page===STORY.length-1?'接過燈芯':'繼續')+' <kbd>E</kbd>';}
 function startDialogue(){cancelInput();flavor=campaign.stage!=='maze';state='dialogue';$('interaction').classList.add('hidden');$('dialogue').classList.remove('hidden');document.body.classList.add('dialogue-active');showDialogue();$('dialogue-next').focus();}
 function closeDialogue(){state='playing';$('dialogue').classList.add('hidden');document.body.classList.remove('dialogue-active');cancelInput();canvas.focus();}
-function nextDialogue(){if(state!=='dialogue')return;if(flavor){closeDialogue();return;}if(campaign.nextPage()){closeDialogue();syncProgress();save();notify('獲得燈芯 · J 燈刃 · F 光束 · Q 閃避。黑羽正守著下層水閘。');}else showDialogue();}
+function nextDialogue(){if(state!=='dialogue')return;if(flavor){closeDialogue();return;}if(campaign.nextPage()){closeDialogue();syncProgress();save();notify('獲得燈芯 · U 燈刃 · I 光束 · O 重擊 · H 防護 · Q 閃避。黑羽正守著下層水閘。');}else showDialogue();}
 function interact(){if(!near)return;if(near.type==='beacon'){campaign.light(near.index);syncProgress();save();notify(campaign.stage==='maze'?'三座訊號已連線。舊水道閘門開啟，新路線已繪入地圖。':'已點亮'+near.beacon.name+' · '+campaign.found.filter(Boolean).length+' / 3');}else if(near.type==='keeper')startDialogue();else if(near.type==='archive'&&campaign.finish()){syncProgress();save();notify('檔案站已連線。第一章「沉鐘的回聲」完成。');}}
 $('enter').addEventListener('click',enter);$('settings').addEventListener('click',()=>setPause(true));$('resume').addEventListener('click',()=>setPause(false));$('reset').addEventListener('click',()=>{reset();setPause(false);});$('retry').addEventListener('click',retry);
 $('brand-pause').addEventListener('click',handleEscape);
 $('open-map').addEventListener('click',()=>toggleMap(true));$('close-map').addEventListener('click',()=>toggleMap(false));$('dialogue-next').addEventListener('click',nextDialogue);
+$('dialogue-close').addEventListener('click',closeDialogue);
 $('replay-encounter').addEventListener('click',replayEncounter);
 $('pause').querySelector('.modal-card').append($('chapter-actions'));$('chapter-actions').classList.remove('hidden');$('restart-chapter').addEventListener('click',restartChapter);$('restore-chapter').addEventListener('click',restoreChapter);try{$('restore-chapter').classList.toggle('hidden',!storage.getItem(SAVE_KEY+'.backup'));}catch{}
 $('sound').addEventListener('click',async()=>{try{const on=await audio.toggle();$('sound').innerHTML=`聲音 <span>${on?'開':'關'}</span>`;$('sound').setAttribute('aria-label',on?'關閉環境聲':'開啟環境聲');}catch(e){notify(e.message);}});
@@ -77,7 +82,7 @@ window.addEventListener('keydown',e=>{
   if(e.code==='Space'&&e.repeat)return;keys.add(e.code);
   if(e.code==='KeyR'&&!e.repeat)reset();if(e.code==='KeyM'&&!e.repeat)toggleMap(true);if(e.code==='KeyE'&&!e.repeat)interact();
 });
-window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{keys.clear();if(state==='playing')setPause(true);});document.addEventListener('visibilitychange',()=>{if(document.hidden){keys.clear();if(state==='playing')setPause(true);}});
+window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{cancelInput();if(state==='playing')setPause(true);});document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelInput();if(state==='playing')setPause(true);}});
 canvas.addEventListener('click',()=>canvas.focus());window.addEventListener('resize',()=>{if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();resize();});canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();error(new Error('顯示卡的 3D 連線已中斷，請重新載入世界。'));});
 function resize(){if(!composer||!fxaa||!ink)return;const ratio=Math.min(devicePixelRatio,quality==='high'?1.1:quality==='medium'?.85:.65);renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,innerHeight,false);composer.setPixelRatio(ratio);composer.setSize(innerWidth,innerHeight);fxaa.uniforms.resolution.value.set(1/(innerWidth*ratio),1/(innerHeight*ratio));ink.uniforms.resolution.value.set(innerWidth*ratio,innerHeight*ratio);}
 function setQuality(){if(!renderer)return;bloom.enabled=quality!=='low';renderer.shadowMap.enabled=quality!=='low';encounter?.setQuality(quality);resize();}
@@ -105,9 +110,9 @@ function frame(now){
     let speed=0;
     if(state==='playing'){
       if(keys.has('ArrowLeft'))targetYaw+=dt*1.5;if(keys.has('ArrowRight'))targetYaw-=dt*1.5;yaw=THREE.MathUtils.lerp(yaw,targetYaw,1-Math.exp(-dt*13));forward.set(Math.sin(yaw),0,Math.cos(yaw));right.set(-forward.z,0,forward.x);
-      const f=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0),r=(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0),fast=keys.has('ShiftLeft')||keys.has('ShiftRight'),length=Math.hypot(f,r)||1,pace=(fast?4.1:2.45)*combat.movementScale;
+      const f=(has('KeyW')||has('ArrowUp')?1:0)-(has('KeyS')||has('ArrowDown')?1:0)+touch.move.y,r=(has('KeyD')?1:0)-(has('KeyA')?1:0)+touch.move.x,fast=has('ShiftLeft')||has('ShiftRight')||touch.fast,length=Math.max(1,Math.hypot(f,r)),pace=(fast?4.1:2.45)*combat.movementScale;
       const move={x:(forward.x*f+right.x*r)/length,z:(forward.z*f+right.z*r)/length};
-      if(campaign.armed){if(keys.has('KeyJ'))combat.action('melee',player.position,yaw);if(keys.has('KeyF'))combat.action('bolt',player.position,yaw);if(keys.has('KeyQ'))combat.action('dodge',player.position,yaw,move);}
+      if(campaign.armed){combat.guard(has('KeyH'),player.position,yaw);if(has('KeyU'))combat.action('melee',player.position,yaw);if(has('KeyI'))combat.action('bolt',player.position,yaw);if(has('KeyO'))combat.action('heavy',player.position,yaw);if(has('KeyQ'))combat.action('dodge',player.position,yaw,move);}
       if(keys.has('Space')&&player.grounded&&jumpCharge<0)jumpCharge=.14;let jumpNow=false;if(jumpCharge>=0){jumpCharge-=dt;if(jumpCharge<=0){jumpNow=player.grounded;jumpCharge=-1;}}const charge=jumpCharge>=0?1-jumpCharge/.14:0,dash=combat.dashVelocity();
       const n=Math.max(1,Math.ceil(dt*60));for(let i=0;i<n;i++)speed=stepPlayer(player,dt/n,{dx:move.x*pace+dash.x,dz:move.z*pace+dash.z,jump:i===0&&jumpNow},world);keys.delete('Space');
       combat.update(dt,player.position,yaw);combat.resolveContacts(player.position);if(combat.defeated){state='defeated';cancelInput();$('defeat').classList.remove('hidden');$('retry').focus();}
@@ -124,9 +129,9 @@ function frame(now){
       camera.position.copy(cameraPos);lookTarget.set(cameraPivot.x+Math.sin(yaw)*lookAhead,cameraPivot.y+1.38,cameraPivot.z+Math.cos(yaw)*lookAhead);camera.lookAt(lookTarget);
       for(const b of world.beacons){b.gem.rotation.y=elapsed*.65;b.gem.position.y=1.9+Math.sin(elapsed*1.5)*.06;b.ring.scale.setScalar(1+Math.sin(elapsed*2)*.06);}for(const obj of world.animated)obj.rotation.y=Math.sin(elapsed*.04)*.012;
     }
-    $('brand-pause').disabled=['loading','error','defeated'].includes(state);map.update(frozen?0:dt,player.position,yaw,campaign,world,depth);$('health-fill').style.width=combat.health+'%';$('energy-fill').style.width=combat.energy+'%';$('health-value').textContent=Math.round(combat.health);$('energy-value').textContent=Math.round(combat.energy);$('enemy-count').textContent=(campaign.stage==='ambush'||trialOrigin)?'黑羽 '+combat.enemies.filter(e=>e.hp>0).length+' / 3 尚未淨化':'鎖芯已淨化';$('enemy-intent').textContent=combat.cue;document.body.classList.toggle('hurt',encounter.trauma>0);
+    $('brand-pause').disabled=['loading','error','defeated'].includes(state);touch.update(state,campaign.armed,near);map.update(frozen?0:dt,player.position,yaw,campaign,world,depth);$('health-fill').style.width=combat.health+'%';$('energy-fill').style.width=combat.energy+'%';$('health-value').textContent=Math.round(combat.health);$('energy-value').textContent=Math.round(combat.energy);$('enemy-count').textContent=(campaign.stage==='ambush'||trialOrigin)?'黑羽 '+combat.enemies.filter(e=>e.hp>0).length+' / 3 尚未淨化':'鎖芯已淨化';$('enemy-intent').textContent=touch.copy(combat.cue);const guard=combat.guardStatus;$('guard-status').textContent=guard.active?'防護 '+guard.remaining.toFixed(1)+' 秒':guard.cooldown>0?'防護冷卻 '+guard.cooldown.toFixed(1)+' 秒':'防護就緒 · 準時防禦可強化反擊';document.body.classList.toggle('hurt',encounter.trauma>0);
     if(!['paused','map','defeated'].includes(state))composer.render();frames++;fpsTime+=rawDt;if(fpsTime>1){fps=Math.round(frames/fpsTime);frames=0;fpsTime=0;}
-    if(Math.floor(elapsed*5)!==Number(canvas.dataset.tick)||canvas.dataset.uiState!==state){canvas.dataset.uiState=state;canvas.dataset.tick=String(Math.floor(elapsed*5));canvas.dataset.state=JSON.stringify({state,position:player.position.toArray().map(v=>+v.toFixed(3)),grounded:player.grounded,yaw:+yaw.toFixed(3),pitch:+pitch.toFixed(3),camera:camera.position.toArray().map(v=>+v.toFixed(3)),fps,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,characterVertices:explorer.vertices,outfitVertices:explorer.outfitVertices,gloveTriangles:explorer.gloveTriangles,hands:explorer.handPose(),motion:explorer.motionState(),style:'illustrated',signals:campaign.found.filter(Boolean).length,stage:campaign.stage,dialoguePage:campaign.page,generated:depth.snapshot(),combat:combat.snapshot(),trial:!!trialOrigin,vfx:encounter.snapshot(),keeperVisible:keeper.root.visible,quality});}
+    if(Math.floor(elapsed*5)!==Number(canvas.dataset.tick)||canvas.dataset.uiState!==state){canvas.dataset.uiState=state;canvas.dataset.tick=String(Math.floor(elapsed*5));canvas.dataset.state=JSON.stringify({state,position:player.position.toArray().map(v=>+v.toFixed(3)),grounded:player.grounded,yaw:+yaw.toFixed(3),pitch:+pitch.toFixed(3),camera:camera.position.toArray().map(v=>+v.toFixed(3)),fps,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,characterVertices:explorer.vertices,outfitVertices:explorer.outfitVertices,gloveTriangles:explorer.gloveTriangles,hands:explorer.handPose(),motion:explorer.motionState(),style:'illustrated',signals:campaign.found.filter(Boolean).length,stage:campaign.stage,dialoguePage:campaign.page,generated:depth.snapshot(),combat:combat.snapshot(),trial:!!trialOrigin,vfx:encounter.snapshot(),keeperVisible:keeper.root.visible,input:touch.snapshot(),quality});}
   }catch(e){if(!frameError){frameError=true;error(e);}}
   if(!frameError)requestAnimationFrame(frame);
 }

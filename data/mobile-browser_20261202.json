@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-02",
+  "version": "1.5.0",
+  "method": "CUA browser viewport emulation and native pointer/keyboard input",
+  "viewports": [
+    [
+      390,
+      844
+    ],
+    [
+      844,
+      390
+    ]
+  ],
+  "passed": [
+    "3D world renders in portrait and landscape; all touch controls fit",
+    "joystick moved player from z -153 to -154.313 and released to zero",
+    "right-side drag changed yaw 3.142 to 3.033 and pitch .29 to .305",
+    "jump button produced airborne y -2.724 then landed at -3.6",
+    "touch interaction opened keeper dialogue; visible close button returned to play",
+    "map open and close work without a keyboard",
+    "guard button spent energy and showed cooldown; no indefinite shield",
+    "logo click opens pause and cancels input"
+  ],
+  "consoleErrors": [],
+  "physicalPhoneTested": false,
+  "limitations": "Viewport emulation on desktop GPU, not a claim of physical phone performance; multi-pointer ownership additionally verified with independent pointer fixture."
+}

@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "checks": [
+    "joystick, camera drag and attack keep three independent pointer captures",
+    "releasing one finger preserves the other held controls",
+    "jump is a single request, not an endlessly repeated held jump",
+    "pause / blur cancellation clears all movement, guard and captures",
+    "explicit desktop and touch overrides work independently of viewport detection"
+  ]
+}

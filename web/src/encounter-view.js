@@ -55,6 +55,7 @@ export function createEncounterView(scene,combat){
   const hostileGeometry=new T.ConeGeometry(.11,.65,4),hostileMaterial=new T.MeshStandardMaterial({color:0x171326,emissive:0x9270bf,emissiveIntensity:1.1,metalness:.4,roughness:.4});
   const hostileBolts=Array.from({length:12},()=>{const mesh=new T.Mesh(hostileGeometry,hostileMaterial);mesh.visible=false;root.add(mesh);return mesh;});
   const flashLight=new T.PointLight(0xffd69b,0,5,2);root.add(flashLight);
+  const shield=new T.Group();shield.add(new T.Mesh(new T.RingGeometry(.49,.54,48),new T.MeshBasicMaterial({color:0x91e1e9,transparent:true,opacity:.7,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending})),new T.Mesh(new T.CircleGeometry(.49,32),new T.MeshBasicMaterial({color:0x74aeb7,transparent:true,opacity:.13,side:T.DoubleSide,depthWrite:false})));shield.visible=false;root.add(shield);
   const available=pool=>pool.find(p=>p.life<=0)??pool.reduce((a,b)=>a.life<b.life?a:b);
   function burst(x,y,z,n,color=0xffcd83,power=3){
     const col=new T.Color(color);n=Math.ceil(n*density);
@@ -69,7 +70,8 @@ export function createEncounterView(scene,combat){
   return {
     setQuality(value){quality=value;density=value==='low'?.4:value==='medium'?.7:1;},
     event(e){
-      if(e.type==='slash'){slash(e);burst(e.x,e.y,e.z,18,0xffd18b,2.8);}
+      if(e.type==='slash'){slash(e);burst(e.x,e.y,e.z,e.heavy?36:18,0xffd18b,e.heavy?3.5:2.8);if(e.heavy){ring({...e,y:e.y-1.04},0xffd18b,2.6,.4);impact(e,1.4);}}
+      if(e.type==='block'){sparks(e,e.perfect?24:10,0xa9efff);impact(e,e.perfect?1.8:.8,0xb5f5ff);if(e.perfect)ring({...e,y:e.y-1.04},0xa9efff,2,.4);}
       if(e.type==='hit'){burst(e.x,e.y,e.z,52);sparks(e,22);impact(e,1.8);ring({...e,y:e.y-1.04},0xffcb7a,1.6,.36);}
       if(e.type==='cast'){burst(e.x,e.y,e.z,26,0x9ee9ef,2.2);impact(e,.9);ring(e,0x95ecef,1.0,.28);}
       if(e.type==='spark'){burst(e.x,e.y,e.z,24);sparks(e,10);impact(e,1.1);}
@@ -85,6 +87,7 @@ export function createEncounterView(scene,combat){
     get trauma(){return trauma;},
     snapshot(){return {design:'raven-wanderer',feathersPerEnemy:156,quality,reducedMotion,capacity:CAP,...stats};},
     update(dt,t,player,enabled,camera){
+      const guarding=combat.guarding;shield.visible=!!guarding;if(guarding){shield.position.set(player.x+Math.sin(guarding.yaw)*.65,player.y+1.25,player.z+Math.cos(guarding.yaw)*.65);shield.rotation.y=guarding.yaw;shield.scale.setScalar(.92+Math.sin(t*9)*.035);shield.children[0].material.opacity=.25+guarding.remaining/1.1*.45;}
       trauma=Math.max(0,trauma-dt);points.material.uniforms.pixelScale.value=(globalThis.innerHeight??900)*.5;
       let visibleEnemies=0;for(let i=0;i<enemies.length;i++){
         const v=enemies[i],e=combat.enemies[i];v.death=Math.max(0,v.death-dt);v.figure.root.visible=(enabled&&e.hp>0)||v.death>0;if(!v.figure.root.visible)continue;visibleEnemies++;

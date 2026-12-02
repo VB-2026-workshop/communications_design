@@ -9,6 +9,7 @@
     "walking attacks and recoil preserve foot height before the crouch overlay",
     "combat overlay preserves airborne leg tuck",
     "combat pose remains correct after world translation and yaw",
+    "guard braces both gloved hands with intact cuffs and original bone lengths",
     "finite matrices, original arm proportions and continuous sleeve cuffs throughout all samples"
   ],
   "samples": {
