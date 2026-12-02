@@ -1,6 +1,6 @@
 {
   "name": "hollow-city",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "private": true,
   "type": "module",
   "description": "Three.js illustrated underground city with story, combat and exploration",

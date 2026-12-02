@@ -1,0 +1,59 @@
+{
+  "version": "1.6.1",
+  "date": "2026-12-02",
+  "request": "Place mobile quest below the logo, beside the map",
+  "method": "CUA native browser interactions and read-only DOM rectangles",
+  "portrait390": {
+    "viewport": [
+      390,
+      844
+    ],
+    "logoBottom": 59,
+    "quest": {
+      "top": 77,
+      "bottom": 135,
+      "left": 16,
+      "right": 234.4
+    },
+    "map": {
+      "top": 77,
+      "left": 246.4
+    },
+    "horizontalGap": 12,
+    "healthTop": 145,
+    "healthQuestGap": 10
+  },
+  "portrait320": {
+    "viewport": [
+      320,
+      700
+    ],
+    "questTop": 77,
+    "questBottom": 154.8,
+    "horizontalGap": 12,
+    "healthQuestGap": 10,
+    "healthMapGap": 12
+  },
+  "combat": {
+    "focus": true,
+    "questDisplay": "none",
+    "healthTop": 77,
+    "healthVisible": true
+  },
+  "landscape": {
+    "viewport": [
+      844,
+      390
+    ],
+    "questTop": 14,
+    "mapQuestOverlap": false
+  },
+  "consoleErrors": [],
+  "final": {
+    "viewport": "reset",
+    "localTestTab": "closed",
+    "position": "keeper checkpoint",
+    "chapterPreserved": true
+  },
+  "physicalPhoneTested": false
+}

@@ -38,13 +38,19 @@ body.combat-focus #enemy-count{font-size:12px;line-height:1.6;margin:7px 0 0}
 body.touch-mode.combat-focus .combat-hud{width:154px;padding:7px 9px}
 body.touch-mode.combat-focus #enemy-count{font-size:11px;margin:5px 0 0}
 
-/* Intrinsic grid rows keep translated / wrapped map copy above the quest. */
+/* Quest stays below the logo, beside the map; health follows it without overlap. */
 #exploration-hud{display:contents}
 @media(orientation:portrait){
-  body.touch-mode #exploration-hud{display:grid;position:fixed;top:77px;left:max(16px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));grid-template-columns:minmax(0,1fr) 132px;row-gap:10px;pointer-events:none}
-  body.touch-mode #exploration-hud .route-card{position:static;grid-column:2;grid-row:1;width:132px;justify-self:end;pointer-events:auto}
-  body.touch-mode #exploration-hud .journal{position:static;grid-column:1/-1;grid-row:2;width:auto;max-width:none}
-  body.touch-mode.combat-focus #exploration-hud .route-card{width:auto}
+  body.touch-mode #exploration-hud{display:grid;position:fixed;top:calc(max(14px,env(safe-area-inset-top)) + 63px);left:max(16px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));grid-template-columns:minmax(0,1fr) 132px;grid-template-rows:auto 1fr;gap:10px 12px;align-items:start;pointer-events:none}
+  body.touch-mode #exploration-hud .route-card{position:static;grid-column:2;grid-row:1/span 2;width:132px;justify-self:end;pointer-events:auto}
+  body.touch-mode #exploration-hud .journal{position:static;grid-column:1;grid-row:1;width:100%;max-width:320px;justify-self:start;align-self:start}
+  body.touch-mode #exploration-hud .journal>div{min-width:0;width:100%;flex-direction:column;align-items:flex-start;gap:5px}
+  body.touch-mode #exploration-hud .journal p{font-size:12px;line-height:1.65;letter-spacing:.02em}
+  body.touch-mode #exploration-hud .journal #progress{font-size:11px;line-height:1.6}
+  body.touch-mode #exploration-hud .combat-hud{position:static;grid-column:1;grid-row:2;width:min(100%,170px);margin:0}
+  body.touch-mode.combat-focus #exploration-hud{grid-template-rows:auto;row-gap:0}
+  body.touch-mode.combat-focus #exploration-hud .route-card{width:auto;grid-row:1}
+  body.touch-mode.combat-focus #exploration-hud .combat-hud{grid-row:1;width:min(100%,154px)}
 }
 
 .modal .score-caption{font-size:12px;line-height:1.6;color:#a6b9ad;margin:-10px 0 18px}
